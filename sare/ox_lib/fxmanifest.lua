@@ -15,6 +15,7 @@ description 'A library of shared functions to utilise in other resources.'
 
 files {
     'init.lua',
+    'sare/natives.lua',
     'imports/**/client.lua',
     'imports/**/shared.lua',
     'locales/*.json',

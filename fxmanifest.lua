@@ -40,6 +40,7 @@ server_scripts {
     'server/character.lua',
     'server/vehicle-persistence.lua',
     'sare/inventory.lua',
+    'sare/idcard.lua',
     'sare/spawn.lua',
     'bridge/qb/server/main.lua',
 }
@@ -73,5 +74,6 @@ dependencies {
 
 provide 'qb-core'
 provide 'ox_inventory' -- sare/inventory.lua
+provide 'qbx_idcard' -- sare/idcard.lua
 lua54 'yes'
 use_experimental_fxv2_oal 'yes'

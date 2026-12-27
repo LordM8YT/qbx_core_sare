@@ -6,6 +6,8 @@ _<p align="center">"And then there was Qbox"</p>_
 
 # qbx_core
 
+> **This is a fork that runs on [SARE](https://github.com/LordM8YT/SARE) servers.** How to install it and what works: [sare/README.md](sare/README.md). The text below is from the original.
+
 qbx_core is a framework created on September 27, 2022, as a successor to qb-core and continues the development of a solid foundation for building easy-to-use, performant, and secure server resources.
 
 Want to know more? View our [documentation](https://qbox-project.github.io/)
