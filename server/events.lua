@@ -8,7 +8,17 @@ local queue = require 'server.queue'
 
 -- Event Handler
 
+---Which player uses a license. SARE sends playerJoining while the checks of
+---playerConnecting still run, so a player can find their own entry here.
+---@type table<string, integer>
 local usedLicenses = {}
+
+---@param license string
+---@param src Source | string
+---@return boolean
+local function isUsedByAnother(license, src)
+    return usedLicenses[license] ~= nil and usedLicenses[license] ~= tonumber(src)
+end
 
 ---@param message string
 AddEventHandler('chatMessage', function(_, _, message)
@@ -26,11 +36,11 @@ AddEventHandler('playerJoining', function()
         queue.removePlayerJoining(license)
     end
     if not serverConfig.checkDuplicateLicense then return end
-    if usedLicenses[license] then
+    if isUsedByAnother(license, src) then
         Wait(0) -- mandatory wait for the drop reason to show up
         DropPlayer(src, locale('error.duplicate_license'))
     else
-        usedLicenses[license] = true
+        usedLicenses[license] = tonumber(src)
     end
 end)
 
@@ -41,7 +51,7 @@ AddEventHandler('playerDropped', function(reason, _, clientDropReason)
     QBX.Player_Buckets[src] = nil
     local license = GetPlayerIdentifierByType(src, 'license2') or GetPlayerIdentifierByType(src, 'license')
     if license then
-        usedLicenses[license] = nil
+        if not isUsedByAnother(license, src) then usedLicenses[license] = nil end
         if queue and clientDropReason ~= 1 then -- 1 = dropped by a script, e.g. kicked or banned
             queue.markPlayerLeft(license)
         end
@@ -101,7 +111,7 @@ local function onPlayerConnecting(name, _, deferrals)
     if not license then
         deferrals.done(locale('error.no_valid_license'))
         return
-    elseif serverConfig.checkDuplicateLicense and usedLicenses[license] then
+    elseif serverConfig.checkDuplicateLicense and isUsedByAnother(license, src) then
         deferrals.done(locale('error.duplicate_license'))
         return
     end

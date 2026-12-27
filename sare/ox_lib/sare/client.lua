@@ -1,0 +1,292 @@
+-- The client part of ox_lib on SARE. ox_lib draws its interface with a web page
+-- (NUI), which SARE does not have, so the same functions call SARE's own `UI`.
+-- Options that SARE cannot show (icons, colours, positions) are ignored.
+-- Licensed like ox_lib: LGPL-3.0-or-later.
+
+---Same rule as resource/init.lua: other resources reach these as exports.
+---@param name string
+---@param fn function
+local function define(name, fn)
+    rawset(lib, name, fn)
+    exports(name, fn)
+end
+
+-- Cache ----------------------------------------------------------------------
+
+cache.playerId = PlayerId()
+cache.serverId = GetPlayerServerId(cache.playerId)
+cache.ped = PlayerPedId()
+-- SARE does not tell client scripts which vehicle a player sits in, only that
+-- they sit in one (IsPedInAnyVehicle).
+cache.vehicle, cache.seat, cache.weapon = false, false, false
+
+local function setCache(key, value)
+    if cache[key] == value then return end
+    local old = cache[key]
+    cache[key] = value
+    TriggerEvent(('ox_lib:cache:%s'):format(key), value, old)
+end
+
+CreateThread(function()
+    while true do
+        local ped = PlayerPedId()
+        setCache('playerId', PlayerId())
+        setCache('serverId', GetPlayerServerId(PlayerId()))
+        setCache('ped', ped)
+        Wait(100)
+    end
+end)
+
+define('cache', function(key) return cache[key] end)
+
+-- Locale ---------------------------------------------------------------------
+
+local localeKey = GetConvar('ox:locale', 'en')
+
+define('getLocaleKey', function() return localeKey end)
+define('setLocale', function(key)
+    localeKey = key
+    TriggerEvent('ox_lib:setLocale', key)
+end)
+
+-- Notifications and text -----------------------------------------------------
+
+local types = { info = 'inform', inform = 'inform', success = 'success', warning = 'warning', error = 'error' }
+
+local function notify(data)
+    -- `inform` in older scripts, `status` in lib.defaultNotify
+    UI.notify({
+        title = data.title,
+        description = data.description,
+        type = types[data.type or data.status] or 'inform',
+        duration = data.duration,
+    })
+end
+
+define('notify', notify)
+define('defaultNotify', notify)
+RegisterNetEvent('ox_lib:notify', notify)
+RegisterNetEvent('ox_lib:defaultNotify', notify)
+
+local shownText
+define('showTextUI', function(text)
+    shownText = text
+    UI.showTextUI(text)
+end)
+define('hideTextUI', function()
+    shownText = nil
+    UI.hideTextUI()
+end)
+define('isTextUIOpen', function() return shownText ~= nil, shownText end)
+
+-- Context menus --------------------------------------------------------------
+
+---@type table<string, table>
+local contexts = {}
+local openContext
+
+---Metadata is a hover card in ox_lib. Here it follows the description.
+---@param option table
+---@return string?
+local function describe(option)
+    local lines = { option.description }
+    local metadata = option.metadata
+    if type(metadata) == 'string' then
+        lines[#lines + 1] = metadata
+    elseif type(metadata) == 'table' then
+        local keys = {}
+        for key in pairs(metadata) do keys[#keys + 1] = key end
+        table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+        for _, key in ipairs(keys) do
+            local value = metadata[key]
+            if type(value) == 'table' then
+                lines[#lines + 1] = ('%s: %s'):format(value.label, value.value)
+            elseif type(key) == 'number' then
+                lines[#lines + 1] = tostring(value)
+            else
+                lines[#lines + 1] = ('%s: %s'):format(key, value)
+            end
+        end
+    end
+    return #lines > 0 and table.concat(lines, '\n') or nil
+end
+
+local function showContext(id)
+    local context = contexts[id]
+    if not context then error(('No context menu of id %s found.'):format(id)) end
+
+    local options = {}
+    if context.menu then
+        options[1] = {
+            title = '← Back',
+            onSelect = function()
+                if context.onBack then context.onBack() end
+                showContext(context.menu)
+            end,
+        }
+    end
+
+    local keys = {}
+    for key in pairs(context.options) do keys[#keys + 1] = key end
+    table.sort(keys, function(a, b)
+        if type(a) == type(b) then return a < b end
+        return type(a) == 'number'
+    end)
+    for _, key in ipairs(keys) do
+        local option = context.options[key]
+        if option then
+            local does = option.menu or option.onSelect or option.event or option.serverEvent
+            options[#options + 1] = {
+                title = option.title or tostring(key),
+                description = describe(option),
+                disabled = option.disabled or option.readOnly or not does,
+                onSelect = function()
+                    openContext = nil
+                    if option.menu then return showContext(option.menu) end
+                    if option.onSelect then option.onSelect(option.args) end
+                    if option.event then TriggerEvent(option.event, option.args) end
+                    if option.serverEvent then TriggerServerEvent(option.serverEvent, option.args) end
+                end,
+            }
+        end
+    end
+
+    UI.registerContext({
+        id = id,
+        title = context.title,
+        canClose = context.canClose,
+        options = options,
+        onExit = function()
+            openContext = nil
+            if context.onExit then context.onExit() end
+        end,
+    })
+    openContext = id
+    UI.showContext(id)
+end
+
+define('showContext', showContext)
+define('registerContext', function(context)
+    if context.id then
+        contexts[context.id] = context
+    else
+        for _, item in ipairs(context) do contexts[item.id] = item end
+    end
+end)
+define('getOpenContextMenu', function() return openContext end)
+define('hideContext', function(onExit)
+    local context = contexts[openContext]
+    openContext = nil
+    UI.hideContext()
+    if context and onExit and context.onExit then context.onExit() end
+end)
+
+-- lib.registerMenu is the keyboard version of the same list ------------------
+
+local menus = {}
+
+local function showMenu(id)
+    local menu = menus[id]
+    if not menu then error(('No menu with id %s was found'):format(id)) end
+    local options = {}
+    for i, option in ipairs(menu.options) do
+        options[i] = {
+            title = option.label,
+            description = option.description,
+            onSelect = function()
+                if menu.cb then menu.cb(i, option.defaultIndex, option.args) end
+                if option.close == false then showMenu(id) end
+            end,
+        }
+    end
+    contexts['menu:' .. id] = {
+        id = 'menu:' .. id,
+        title = menu.title,
+        options = options,
+        canClose = menu.canClose,
+        onExit = function() if menu.onClose then menu.onClose('Escape') end end,
+    }
+    showContext('menu:' .. id)
+end
+
+define('registerMenu', function(menu, cb)
+    menu.cb = cb
+    menus[menu.id] = menu
+end)
+define('showMenu', showMenu)
+define('hideMenu', function(onExit) lib.hideContext(onExit) end)
+define('setMenuOptions', function(id, options, index)
+    if index then menus[id].options[index] = options else menus[id].options = options end
+end)
+define('getOpenMenu', function() return openContext and openContext:match('^menu:(.*)') end)
+
+-- Dialogs --------------------------------------------------------------------
+
+local dialogOpen = false
+
+---@param heading string
+---@param rows (string | table)[]
+---@return table? values
+define('inputDialog', function(heading, rows)
+    if dialogOpen then return end
+    dialogOpen = true
+
+    local simple = {}
+    for i, row in ipairs(rows) do
+        if type(row) == 'string' then row = { type = 'input', label = row } end
+        local kind = row.type
+        local label = row.label
+        if kind == 'slider' then kind = 'number' end
+        if kind == 'date' then label = ('%s (%s)'):format(label, type(row.format) == 'string' and row.format or 'DD/MM/YYYY') end
+        simple[i] = {
+            type = (kind == 'number' or kind == 'checkbox' or kind == 'select') and kind or 'input',
+            label = label,
+            options = row.options,
+            required = row.required,
+            -- Dates are often given as `true`, which means today
+            default = row.default ~= true and row.default or row.checked,
+        }
+    end
+
+    local values = UI.inputDialog(heading, simple)
+    dialogOpen = false
+    return values
+end)
+
+---@param data { header: string, content: string, cancel?: boolean, labels?: { cancel?: string, confirm?: string } }
+---@return 'confirm' | 'cancel'
+define('alertDialog', function(data)
+    local answer = promise.new()
+    local labels = data.labels or {}
+    local options = {
+        { title = labels.confirm or 'Confirm', description = data.content, onSelect = function() answer:resolve('confirm') end },
+    }
+    if data.cancel then
+        options[2] = { title = labels.cancel or 'Cancel', onSelect = function() answer:resolve('cancel') end }
+    end
+    contexts['ox_lib:alert'] = {
+        id = 'ox_lib:alert',
+        title = data.header,
+        options = options,
+        onExit = function() answer:resolve('cancel') end,
+    }
+    showContext('ox_lib:alert')
+    return Citizen.Await(answer)
+end)
+RegisterNetEvent('ox_lib:alertDialog', function(data) lib.alertDialog(data) end)
+
+-- Progress -------------------------------------------------------------------
+
+local progressing = false
+
+local function progress(data)
+    while progressing do Wait(0) end
+    progressing = true
+    local finished = UI.progressBar({ label = data.label or '', duration = data.duration })
+    progressing = false
+    return finished
+end
+
+define('progressBar', progress)
+define('progressCircle', progress)
+define('progressActive', function() return progressing end)

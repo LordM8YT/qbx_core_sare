@@ -16,14 +16,13 @@ shared_scripts {
 }
 
 client_scripts {
+    'sare/client-natives.lua',
     'client/main.lua',
     'client/groups.lua',
     'client/functions.lua',
     'client/loops.lua',
     'client/events.lua',
-    'client/character.lua',
-    'client/discord.lua',
-    'client/vehicle-persistence.lua',
+    'sare/character.lua',
     'bridge/qb/client/main.lua',
 }
 
@@ -41,6 +40,7 @@ server_scripts {
     'server/character.lua',
     'server/vehicle-persistence.lua',
     'sare/inventory.lua',
+    'sare/spawn.lua',
     'bridge/qb/server/main.lua',
 }
 
