@@ -1,40 +1,6 @@
 local defaultSpawn = require 'config.shared'.defaultSpawn
 local characterDataTables = require 'config.server'.characterDataTables
 
-local function createUsersTable()
-    MySQL.query([[
-        CREATE TABLE IF NOT EXISTS `users` (
-            `userId` int UNSIGNED NOT NULL AUTO_INCREMENT,
-            `username` varchar(255) DEFAULT NULL,
-            `license` varchar(50) DEFAULT NULL,
-            `license2` varchar(50) DEFAULT NULL,
-            `fivem` varchar(20) DEFAULT NULL,
-            `discord` varchar(30) DEFAULT NULL,
-            PRIMARY KEY (`userId`)
-        ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    ]], function()
-        -- fetchUserByIdentifier resolves a connecting player against these columns.
-        -- Without indexes that is a full scan of `users`, which grows for every player
-        -- that ever joined and turns the connect deferral into a 1s+ stall. Created
-        -- idempotently so existing databases pick them up on resource start.
-        MySQL.query('CREATE INDEX IF NOT EXISTS `idx_users_license` ON `users` (`license`)')
-        MySQL.query('CREATE INDEX IF NOT EXISTS `idx_users_license2` ON `users` (`license2`)')
-        MySQL.query('CREATE INDEX IF NOT EXISTS `idx_users_fivem` ON `users` (`fivem`)')
-        MySQL.query('CREATE INDEX IF NOT EXISTS `idx_users_discord` ON `users` (`discord`)')
-    end)
-end
-
----qbx_core.sql of 1.18.1 to 1.21.0 limited the name to 50 characters. Players with a longer one could not be saved
-local function widenPlayerNames()
-    local length = MySQL.scalar.await([[
-        SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS
-        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'players' AND COLUMN_NAME = 'name'
-    ]])
-    if not length or length >= 255 then return end
-
-    MySQL.query('ALTER TABLE `players` MODIFY COLUMN `name` varchar(255) NOT NULL COLLATE utf8mb4_unicode_ci')
-end
-
 ---@param identifiers table<PlayerIdentifier, string>
 ---@return number?
 local function createUser(identifiers)
@@ -67,7 +33,7 @@ local function insertBan(request)
         }
     end
 
-    MySQL.insert.await('INSERT INTO bans (name, license, discord, ip, reason, expire, bannedby) VALUES (LEFT(?, 50), ?, ?, ?, ?, ?, ?)', {
+    MySQL.insert.await('INSERT INTO bans (name, license, discord, ip, reason, expire, bannedby) VALUES (substr(?, 1, 50), ?, ?, ?, ?, ?, ?)', {
         request.name,
         request.license,
         request.discordId,
@@ -305,8 +271,7 @@ end
 ---@param tableName string
 ---@return boolean
 local function doesTableExist(tableName)
-    local tbl = MySQL.single.await(('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_NAME = \'%s\' AND TABLE_SCHEMA in (SELECT DATABASE())'):format(tableName))
-    return tbl['COUNT(*)'] > 0
+    return MySQL.scalar.await("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?", { tableName }) > 0
 end
 
 ---deletes character data using the characterDataTables object in the config file
@@ -504,8 +469,6 @@ CreateThread(function()
 end)
 
 return {
-    createUsersTable = createUsersTable,
-    widenPlayerNames = widenPlayerNames,
     createUser = createUser,
     fetchUserByIdentifier = fetchUserByIdentifier,
     insertBan = insertBan,
