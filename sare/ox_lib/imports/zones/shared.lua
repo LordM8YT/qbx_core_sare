@@ -6,6 +6,8 @@
 ---@type table<integer, table>
 local zones, current, nearby = {}, {}, {}
 local nextId = 0
+-- ox_target looks here
+Zones = zones
 
 local function vector(value)
     return vec3(value.x or value[1], value.y or value[2], value.z or value[3])

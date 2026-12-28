@@ -446,12 +446,31 @@ RegisterNetEvent('ox_lib:alertDialog', function(data) lib.alertDialog(data) end)
 
 local progressing = false
 
+-- What a running bar can keep the player from, by GTA's control numbers.
+local blocked = {
+    move = { 21, 30, 31, 36 },
+    sprint = { 21 },
+    car = { 63, 64, 71, 72, 75 },
+    mouse = { 1, 2, 106 },
+    combat = { 24, 25 },
+}
+
 local function progress(data)
     while progressing do Wait(0) end
     progressing = true
+    if data.disable then
+        CreateThread(function()
+            while progressing do
+                for what, controls in pairs(blocked) do
+                    if data.disable[what] then
+                        for _, control in ipairs(controls) do DisableControlAction(0, control, true) end
+                    end
+                end
+                Wait(0)
+            end
+        end)
+    end
     local finished = UI.progressBar({ label = data.label or '', duration = data.duration })
-    -- Cancelled by a script: SARE's bar ends by itself
-    if progressing == 'cancelled' then finished = false end
     progressing = false
     return finished
 end
@@ -461,5 +480,5 @@ define('progressCircle', progress)
 define('progressActive', function() return progressing ~= false end)
 define('cancelProgress', function()
     if not progressing then error('No progress bar is active') end
-    progressing = 'cancelled'
+    UI.cancelProgress()
 end)
