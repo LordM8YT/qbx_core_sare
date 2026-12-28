@@ -30,6 +30,7 @@ qbx_garages     5215769ebfbefe218f9ada46a8e0c69d2ace2959
 qbx_vehiclekeys c756e1b24f86e747890af0d9d4ab14d5b0665253
 qbx_vehicleshop b2e4a9ce808800385150a59501ffe46795975cf7
 qbx_management  74be24cffb8f83bbb626e752d9a937de85073887
+qbx_garbagejob  ffb8be8d211ce4d0737b16d038e003b3052f95f5
 "
 NAMES=$(awk 'NF { print $1 }' <<< "$RESOURCES")
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
