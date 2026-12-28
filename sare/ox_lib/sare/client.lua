@@ -191,17 +191,53 @@ end)
 
 local menus = {}
 
+---What is chosen with the arrow keys in ox_lib is a list of its own here.
+---@param option table
+---@param pick fun(index: integer)
+---@param back function
+local function showValues(option, pick, back)
+    local options = { { title = '← Back', onSelect = back } }
+    for i, value in ipairs(option.values) do
+        local isTable = type(value) == 'table'
+        options[i + 1] = {
+            title = tostring(isTable and value.label or value),
+            description = isTable and value.description or nil,
+            onSelect = function() pick(i) end,
+        }
+    end
+    contexts['menu:values'] = { id = 'menu:values', title = option.label, options = options, onExit = back }
+    showContext('menu:values')
+end
+
 local function showMenu(id)
     local menu = menus[id]
     if not menu then error(('No menu with id %s was found'):format(id)) end
     local options = {}
+    -- Backspace in ox_lib. Escape closes them all.
+    if menu.onClose and menu.canClose ~= false then
+        options[1] = { title = '← Back', onSelect = function() menu.onClose('Backspace') end }
+    end
     for i, option in ipairs(menu.options) do
-        options[i] = {
-            title = option.label,
+        local function choose(index)
+            if index then
+                option.defaultIndex = index
+                if menu.onSideScroll then menu.onSideScroll(i, index, option.args) end
+            elseif option.checked ~= nil then
+                option.checked = not option.checked
+                if menu.onCheck then menu.onCheck(i, option.checked, option.args) end
+            end
+            if menu.cb then menu.cb(i, index or option.defaultIndex, option.args, option.checked) end
+            if option.close == false and not openContext then showMenu(id) end
+        end
+        local label = option.label
+        if option.checked ~= nil then label = ('%s: %s'):format(label, option.checked and 'on' or 'off') end
+        options[#options + 1] = {
+            title = label,
             description = option.description,
             onSelect = function()
-                if menu.cb then menu.cb(i, option.defaultIndex, option.args) end
-                if option.close == false then showMenu(id) end
+                if menu.onSelected then menu.onSelected(i, option.defaultIndex, option.args) end
+                if not option.values then return choose() end
+                showValues(option, choose, function() showMenu(id) end)
             end,
         }
     end
