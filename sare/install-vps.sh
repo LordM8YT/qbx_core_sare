@@ -34,6 +34,7 @@ qbx_garbagejob  ffb8be8d211ce4d0737b16d038e003b3052f95f5
 qbx_truckerjob  6fc61c5ef7babae5648295287b4d026b89da6cb6
 qbx_taxijob     15b8d86816efaba5461b6bdb9a241f92aae0d218
 qbx_busjob      c4ba2cb30ff868b9abdb781b111b228e826e0972
+qbx_towjob      091c916f2fb6540b45031f7e95a81f60eaac507e
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 NAMES=$(awk 'NF { print $1 }' <<< "$RESOURCES")

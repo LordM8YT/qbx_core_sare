@@ -7,7 +7,7 @@ LGPL-3.0); Qbox is made by the [Qbox Project](https://github.com/Qbox-project).
 
 **Early version.** Tried in the game: making a character, jobs, money, items,
 `qbx_cityhall`, buying, test driving and financing a car, locking it, parking it,
-the impound lot, the boss menu, and the garbage, trucker, taxi and bus jobs.
+the impound lot, the boss menu, and the garbage, trucker, taxi, bus and tow jobs.
 
 ## Install
 
@@ -46,7 +46,7 @@ You need SARE 0.73.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -86,6 +86,7 @@ the originals.
 | The yard outside it | Trucker job: rent a pickup, load boxes behind it and deliver them; pick up the paycheck there |
 | Sunline Cabs, by the door | Taxi job: take a cab, press Z, then Job and NPC Mission. The customer waits at the blip; E picks up and drops off. Park the cab in the yard with E |
 | The kerb of Willow Street in front of it | Bus job: E for a bus, then drive from stop to stop. E at the same place ends the shift. SARE has no bus yet, so it is an SUV |
+| The yard of the workshop | Tow job (`setjob 1 tow 0`): walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
 
 City Hall gives out the jobs. Z opens the action menu, and L locks and unlocks your car. Players can choose other keys under Controls in the
 menu. The cars and their prices are in `sare/vehicles.lua`.
