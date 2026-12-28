@@ -43,6 +43,10 @@ qbx_towjob      091c916f2fb6540b45031f7e95a81f60eaac507e
 qbx_mechanicjob 791cdbf2aa58648915647e35483b74a97984423d
 qbx_medical     731cfad3f9b8b804ca029c877ca812036ee020b6
 qbx_ambulancejob c337edf321e45aa6861ba08a73503a839eaa8b9b
+qbx_scoreboard  15aea78702e19d4c390d40a46a647bdb7326b53e
+qbx_scrapyard   4fdd7e5cbcd375e82231a8a71b39492147e60d4d
+qbx_pawnshop    7fcc2ac0e80d465eb35fe9d1277731951d5b168e
+qbx_recyclejob  f41398fade063da04f379002c5e3544d50a8faf6
 qbx_hud         deed9dcdd46307506d11a2ca0c6f5ee37043b8b4
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
@@ -238,6 +242,10 @@ sed -i '/heading = (heading > 180) and heading - 180 or heading + 180/d' "$ems/h
 sed -i "s/onduty and locale('text.onduty_button') or locale('text.offduty_button')/onduty and locale('text.offduty_button') or locale('text.onduty_button')/" "$ems/job.lua"
 ! grep -q 'heading > 180' "$ems/hospital.lua" && grep -q "onduty and locale('text.offduty_button')" "$ems/job.lua" ||
     die "qbx_ambulancejob has changed"
+
+# It picks 40 different cars, and would look for them forever: Port Meridian has five.
+sed -i 's/while #currentVehicles < 40 do/while #currentVehicles < math.min(40, #config.vehicles) do/' "$new/qbx_scrapyard/server/main.lua"
+grep -q 'math.min(40' "$new/qbx_scrapyard/server/main.lua" || die "qbx_scrapyard has changed"
 
 step "Backup"
 # Take Qbox's database along in the nightly backup too.

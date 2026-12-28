@@ -42,6 +42,7 @@ server_scripts {
     'server/character.lua',
     'server/vehicle-persistence.lua',
     'sare/idcard.lua',
+    'sare/mail.lua',
     'sare/spawn.lua',
     'sare/vehicles-server.lua',
     'bridge/qb/server/main.lua',

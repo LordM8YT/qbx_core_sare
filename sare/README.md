@@ -9,7 +9,7 @@ LGPL-3.0); Qbox is made by the [Qbox Project](https://github.com/Qbox-project).
 `qbx_cityhall`, buying, test driving and financing a car, locking it, parking it,
 the impound lot, the boss menu, `ox_inventory` with shops, boots and glove boxes, and
 the garbage, trucker, taxi, bus, tow, mechanic and ambulance jobs, injuries and the
-hospital, and the HUD. Not tried yet: a medic who helps another player.
+hospital, the scrap yard, the pawn shop, the recycling job, the scoreboard and the HUD. Not tried yet: a medic who helps another player.
 
 ## Install
 
@@ -63,7 +63,7 @@ You need SARE 0.77.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -116,12 +116,16 @@ the originals.
 | The yard of the workshop | Tow job: walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
 | Meridian General, the reception | Check in with E when you are hurt, for $2000. Only while fewer than two medics are on duty |
 | Meridian General, the staff room | Ambulance job, which a boss or an admin gives (`/setjob 1 ambulance 4`): go on duty at the counter, take bandages and first aid from the lockers. The ambulance is under the canopy outside |
+| Hall 9 at the port, the small door | Recycling job, open to everyone: clock in, fetch the package below the yellow marker and hand it in for materials |
+| Big Lou Scrap, east of town | E at the office hut for the list of cars they take. Drive one below the crane and press E for its materials. Not cars that a player owns |
+| Pawn & Loan on Harbor Avenue, the yellow shop | Sell jewellery and electronics, or have it melted to gold bars |
 
 If you run out of health you fall and bleed. Press G to call a medic, or wait and hold E to
 wake up in the hospital, without your things. Admins: `/revive 1`, `/kill 1` and `/aheal 1`.
 
 City Hall gives out the jobs. Z opens the action menu, L locks and unlocks your car, and I opens
-the HUD's settings. The HUD shows hunger, thirst, voice, speed and fuel, and a compass with
+the HUD's settings. Home shows how many are playing. Mail that Qbox sends to a phone
+shows on the screen (`sare/mail.lua`), because no phone runs yet. The HUD shows hunger, thirst, voice, speed and fuel, and a compass with
 street names (`sare/streets.lua`) in a car. There are no seat belts yet. Players can choose other keys under Controls in the
 menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and their prices are in `sare/vehicles.lua`.
 
@@ -146,6 +150,7 @@ Also different:
 | `sare/natives.lua`, `sare/client-natives.lua` | Stand-ins for FiveM functions SARE does not have |
 | `sare/character.lua` | Character menu, in place of `client/character.lua` |
 | `sare/spawn.lua` | Puts a character back where it was |
+| `sare/mail.lua` | Shows mail to the phone on the screen |
 | `sare/idcard.lua` | Cards behind `exports.qbx_idcard` |
 | `sare/install-vps.sh` | Changes a rented SARE server to Qbox and back |
 | `sare/ox_lib/` | Files to copy over ox_lib |
