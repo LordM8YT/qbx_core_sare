@@ -89,11 +89,12 @@ define('isTextUIOpen', function() return shownText ~= nil, shownText end)
 local contexts = {}
 local openContext
 
----Metadata is a hover card in ox_lib. Here it follows the description.
+---Metadata is a hover card and progress a bar in ox_lib. Here they follow the description.
 ---@param option table
 ---@return string?
 local function describe(option)
     local lines = { option.description }
+    if option.progress then lines[#lines + 1] = ('%d%%'):format(math.floor(option.progress + 0.5)) end
     local metadata = option.metadata
     if type(metadata) == 'string' then
         lines[#lines + 1] = metadata

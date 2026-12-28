@@ -21,8 +21,17 @@ OLD=/var/backups/sare/before-qbox.tar.gz   # what --clean removed, for --undo
 QBX="$DATA/resources/[local]/[qbx]"   # [local] is kept when SARE's scripts are updated
 FORK=https://github.com/LordM8YT/qbx_core_sare
 FORK_REF=${QBX_REF:-main}
-CITYHALL=https://github.com/Qbox-project/qbx_cityhall
-CITYHALL_REF=069a5533d2cb34bd06cd0443186386da74e308d5
+# Qbox's own resources, unchanged but for the places in sare/resources. In the
+# order they start.
+RESOURCES="
+qbx_cityhall    069a5533d2cb34bd06cd0443186386da74e308d5
+qbx_vehicles    53aca143103cd1b505aacd9b66f8ac5d100d0a88
+qbx_garages     5215769ebfbefe218f9ada46a8e0c69d2ace2959
+qbx_vehiclekeys c756e1b24f86e747890af0d9d4ab14d5b0665253
+qbx_vehicleshop b2e4a9ce808800385150a59501ffe46795975cf7
+qbx_management  74be24cffb8f83bbb626e752d9a937de85073887
+"
+NAMES=$(awk 'NF { print $1 }' <<< "$RESOURCES")
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 
@@ -47,13 +56,14 @@ trap 'rm -rf "$work"' EXIT
 # Writes server.cfg with Qbox on or off. Turning it off gives back exactly the
 # lines that were there, with changes made to other lines since then.
 write_cfg() {
-    python3 -I - "$CFG" "$1" > "$work/server.cfg" <<'PY'
+    python3 -I - "$CFG" "$1" $NAMES > "$work/server.cfg" <<'PY'
 import re, sys
-path, mode = sys.argv[1:]
+path, mode, *names = sys.argv[1:]
 BEGIN, END, OFF = "# >>> qbox", "# <<< qbox", "#qbox-off# "
 BLOCK = f"""{BEGIN} (written by qbx_core/sare/install-vps.sh, --undo removes it)
 set sare_db_file "db/qbox.db"
 set onesync_enableInfinity 1
+set sv_stateBagStrictMode false
 set inventory:framework qbx
 set qbx:acknowledge true
 add_ace group.admin admin allow
@@ -61,7 +71,7 @@ ensure sare-rp-map
 ensure oxmysql
 ensure ox_lib
 ensure qbx_core
-ensure qbx_cityhall
+{chr(10).join("ensure " + name for name in names)}
 {END}
 """
 # SARE Box, SARE RP, their add-ons and other game modes do not run beside Qbox.
@@ -88,7 +98,7 @@ PY
 # Did all of Qbox start, without errors in its files?
 started() {
     local name
-    for name in ox_lib qbx_core qbx_cityhall; do
+    for name in ox_lib qbx_core $NAMES; do
         grep -qx "Started resource $name" "$work/log" || return 1
     done
 }
@@ -140,7 +150,10 @@ curl -fsSL --retry 3 -o "$work/ox_lib.zip" "$OX_LIB" || die "could not download 
 echo "$OX_LIB_SUM  $work/ox_lib.zip" | sha256sum --check --quiet || die "ox_lib does not match its checksum"
 unzip -q "$work/ox_lib.zip" -d "$new"
 cp -a "$new/qbx_core/sare/ox_lib/." "$new/ox_lib/"
-get "$CITYHALL" "$CITYHALL_REF" "$new/qbx_cityhall"
+while read -r name ref; do
+    [[ -z $name ]] || get "https://github.com/Qbox-project/$name" "$ref" "$new/$name"
+done <<< "$RESOURCES"
+cp -a "$new/qbx_core/sare/resources/." "$new/"
 # The city hall in Port Meridian, in place of the one in Los Santos.
 sed -i 's/vec3(-265.0, -963.6, 31.2)/vec3(2660.0, -1541.1, 10.34)/' "$new/qbx_cityhall/config/shared.lua"
 sed -i 's/vec4(-262.79, -964.18, 30.22, 181.71)/vec4(2660.0, -1541.1, 10.34, 0.0)/' "$new/qbx_cityhall/config/client.lua"
