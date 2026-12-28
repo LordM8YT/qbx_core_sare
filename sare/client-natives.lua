@@ -10,7 +10,11 @@ local standIns = {
     AddTextEntry = nothing,
     AddTextEntryByHash = nothing,
     GetDisplayNameFromVehicleModel = tostring,
-    GetAllVehicleModels = function() return {} end,
+    GetAllVehicleModels = function()
+        local models = {}
+        for model in pairs(require 'sare.vehicles') do models[#models + 1] = model end
+        return models
+    end,
     GetGameBuildNumber = function() return 0 end,
     -- The game shows and hides its own loading screen
     ShutdownLoadingScreen = nothing,

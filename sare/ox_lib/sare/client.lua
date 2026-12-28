@@ -16,8 +16,6 @@ end
 cache.playerId = PlayerId()
 cache.serverId = GetPlayerServerId(cache.playerId)
 cache.ped = PlayerPedId()
--- SARE does not tell client scripts which vehicle a player sits in, only that
--- they sit in one (IsPedInAnyVehicle).
 cache.vehicle, cache.seat, cache.weapon = false, false, false
 
 local function setCache(key, value)
@@ -33,6 +31,12 @@ CreateThread(function()
         setCache('playerId', PlayerId())
         setCache('serverId', GetPlayerServerId(PlayerId()))
         setCache('ped', ped)
+        -- Only the driver sits in a SARE vehicle
+        local vehicle = GetVehiclePedIsIn and GetVehiclePedIsIn(ped, false) or 0
+        if vehicle == 0 then vehicle = false end
+        if vehicle ~= cache.vehicle then setCache('seat', false) end
+        setCache('vehicle', vehicle)
+        setCache('seat', vehicle and -1)
         Wait(100)
     end
 end)
@@ -283,10 +287,16 @@ local function progress(data)
     while progressing do Wait(0) end
     progressing = true
     local finished = UI.progressBar({ label = data.label or '', duration = data.duration })
+    -- Cancelled by a script: SARE's bar ends by itself
+    if progressing == 'cancelled' then finished = false end
     progressing = false
     return finished
 end
 
 define('progressBar', progress)
 define('progressCircle', progress)
-define('progressActive', function() return progressing end)
+define('progressActive', function() return progressing ~= false end)
+define('cancelProgress', function()
+    if not progressing then error('No progress bar is active') end
+    progressing = 'cancelled'
+end)
