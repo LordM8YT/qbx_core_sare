@@ -24,6 +24,7 @@ client_scripts {
     'client/events.lua',
     'sare/character.lua',
     'sare/emotes.lua',
+    'sare/streets.lua',
     'bridge/qb/client/main.lua',
 }
 
@@ -68,7 +69,7 @@ files {
 
 dependencies {
     '/server:10731',
-    '/sare:0.75',
+    '/sare:0.76',
     '/onesync',
     'ox_lib',
     'oxmysql',

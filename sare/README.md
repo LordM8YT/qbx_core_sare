@@ -8,11 +8,11 @@ LGPL-3.0); Qbox is made by the [Qbox Project](https://github.com/Qbox-project).
 **Early version.** Tried in the game: making a character, jobs, money, items,
 `qbx_cityhall`, buying, test driving and financing a car, locking it, parking it,
 the impound lot, the boss menu, `ox_inventory` with shops, boots and glove boxes, and
-the garbage, trucker, taxi, bus, tow and mechanic jobs.
+the garbage, trucker, taxi, bus, tow and mechanic jobs, and the HUD.
 
 ## Install
 
-You need SARE 0.75.0 or newer, both the server and the game.
+You need SARE 0.76.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
@@ -60,7 +60,7 @@ You need SARE 0.75.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -112,7 +112,9 @@ the originals.
 | The workshop (Torque & Sons) | Mechanic job, which a boss or an admin gives (`/setjob 1 mechanic 4`): sign in at the office, get a truck in the yard, drive a worn car onto the lift in bay 1 and press E to repair it. Parts are sold at the workbench in bay 3 (the green marker), and the stash is there too |
 | The yard of the workshop | Tow job: walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
 
-City Hall gives out the jobs. Z opens the action menu, and L locks and unlocks your car. Players can choose other keys under Controls in the
+City Hall gives out the jobs. Z opens the action menu, L locks and unlocks your car, and I opens
+the HUD's settings. The HUD shows hunger, thirst, voice, speed and fuel, and a compass with
+street names (`sare/streets.lua`) in a car. There are no seat belts yet. Players can choose other keys under Controls in the
 menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and their prices are in `sare/vehicles.lua`.
 
 | Works | Does not work |
