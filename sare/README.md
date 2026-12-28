@@ -86,7 +86,7 @@ the originals.
 | The yard outside it | Trucker job: rent a pickup, load boxes behind it and deliver them; pick up the paycheck there |
 | Sunline Cabs, by the door | Taxi job: take a cab, press Z, then Job and NPC Mission. The customer waits at the blip; E picks up and drops off. Park the cab in the yard with E |
 | The kerb of Willow Street in front of it | Bus job: E for a bus, then drive from stop to stop. E at the same place ends the shift. SARE has no bus yet, so it is an SUV |
-| The yard of the workshop | Tow job (`setjob 1 tow 0`): walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
+| The yard of the workshop | Tow job: walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
 
 City Hall gives out the jobs. Z opens the action menu, and L locks and unlocks your car. Players can choose other keys under Controls in the
 menu. The cars and their prices are in `sare/vehicles.lua`.
