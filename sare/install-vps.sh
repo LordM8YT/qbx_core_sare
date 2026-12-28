@@ -29,8 +29,8 @@ FORK_REF=${QBX_REF:-main}
 # Qbox's own resources, unchanged but for the places in sare/resources. In the
 # order they start.
 RESOURCES="
-qbx_cityhall    069a5533d2cb34bd06cd0443186386da74e308d5
 qbx_vehicles    53aca143103cd1b505aacd9b66f8ac5d100d0a88
+qbx_cityhall    069a5533d2cb34bd06cd0443186386da74e308d5
 qbx_garages     5215769ebfbefe218f9ada46a8e0c69d2ace2959
 qbx_vehiclekeys c756e1b24f86e747890af0d9d4ab14d5b0665253
 qbx_vehicleshop b2e4a9ce808800385150a59501ffe46795975cf7
@@ -42,10 +42,13 @@ qbx_busjob      c4ba2cb30ff868b9abdb781b111b228e826e0972
 qbx_towjob      091c916f2fb6540b45031f7e95a81f60eaac507e
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
-NAMES=$(awk 'NF { print $1 }' <<< "$RESOURCES")
-SARE=0.73.0   # the oldest SARE that runs all this
+# ox_inventory needs qbx_vehicles, and the others need ox_inventory.
+NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" }' <<< "$RESOURCES")
+SARE=0.74.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
+OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip
+OX_INVENTORY_SUM=fc612a47c71eac8cd8b7564d75ab4453e78e76bd3c4772ccd012e54af7701d1b
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 step() { echo; echo "== $*"; }
@@ -84,7 +87,13 @@ BLOCK = f"""{BEGIN} (written by qbx_core/sare/install-vps.sh, --undo removes it)
 set sare_db_file "db/qbox.db"
 set onesync_enableInfinity 1
 set sv_stateBagStrictMode false
-set inventory:framework qbx
+setr inventory:framework qbx
+setr inventory:slots 50
+setr inventory:weight 85000
+setr inventory:keys ["TAB", "K", "F1"]
+setr inventory:police ["police", "bcso", "sasp"]
+set inventory:clearstashes ""
+set inventory:versioncheck false
 set qbx:acknowledge true
 add_ace group.admin admin allow
 ensure sare-rp-map
@@ -179,14 +188,25 @@ get() {
     rm -rf "$3/.git"
 }
 
+# release <name> <address> <checksum>
+release() {
+    curl -fsSL --retry 3 -o "$work/$1.zip" "$2" || die "could not download $1"
+    echo "$3  $work/$1.zip" | sha256sum --check --quiet || die "$1 does not match its checksum"
+    unzip -q "$work/$1.zip" -d "$new"
+}
+
 step "Qbox"
 new=$work/qbx
 mkdir "$new"
 get "$FORK" "$FORK_REF" "$new/qbx_core"
 version=$commit
-curl -fsSL --retry 3 -o "$work/ox_lib.zip" "$OX_LIB" || die "could not download ox_lib"
-echo "$OX_LIB_SUM  $work/ox_lib.zip" | sha256sum --check --quiet || die "ox_lib does not match its checksum"
-unzip -q "$work/ox_lib.zip" -d "$new"
+release ox_lib "$OX_LIB" "$OX_LIB_SUM"
+release ox_inventory "$OX_INVENTORY" "$OX_INVENTORY_SUM"
+# Qbox's own items and their pictures, as in its recipe for txAdmin.
+get https://github.com/Qbox-project/txAdminRecipe 49475039662d3177c96c520bfd0b37e049493399 "$work/recipe"
+get https://github.com/Qbox-project/qbx_invimages 817472083aca92bd21145eec4a78f6b5052f07a1 "$work/images"
+cp "$work/recipe/items.lua" "$new/ox_inventory/data/items.lua"
+cp -a "$work/images/images/." "$new/ox_inventory/web/images/"
 cp -a "$new/qbx_core/sare/ox_lib/." "$new/ox_lib/"
 while read -r name ref; do
     [[ -z $name ]] || get "https://github.com/Qbox-project/$name" "$ref" "$new/$name"
@@ -215,6 +235,9 @@ cp -p "$CFG" "$work/before.cfg"
 [[ ! -d $QBX ]] || mv "$QBX" "$before"
 mv "$new" "$QBX"
 chown -R --reference="$DATA/resources" "$DATA/resources/[local]"
+# ox_inventory asks for a version of the original oxmysql. SARE's own says which
+# one it follows since 0.74.0, but a server keeps the scripts it was made with.
+sed -i "s/^version '1\.0\.0'/version '2.7.3'/" "$DATA/resources/[system]/oxmysql/fxmanifest.lua"
 write_cfg on
 if ! start on; then
     cat "$work/log" >&2

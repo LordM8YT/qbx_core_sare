@@ -75,7 +75,8 @@ RegisterNetEvent('ox_lib:defaultNotify', notify)
 local shownText
 define('showTextUI', function(text)
     shownText = text
-    UI.showTextUI(text)
+    -- Markdown in ox_lib; SARE shows plain text.
+    UI.showTextUI((text:gsub('%*%*(.-)%*%*', '%1'):gsub(' +\n', '\n')))
 end)
 define('hideTextUI', function()
     shownText = nil

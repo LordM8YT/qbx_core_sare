@@ -24,6 +24,7 @@ files {
 shared_script 'sare/shared.lua'
 shared_script 'resource/init.lua'
 shared_script 'resource/callbacks/shared.lua'
+shared_script 'resource/version/shared.lua'
 
 client_scripts {
     'sare/client.lua',
@@ -33,7 +34,6 @@ client_scripts {
 server_scripts {
     'imports/callback/server.lua',
     'imports/getFilesInDirectory/server.lua',
-    'resource/version/shared.lua',
     'resource/**/server.lua',
     'resource/**/server/*.lua',
     'sare/vehicle.lua',
