@@ -7,9 +7,14 @@ return {
     policePlatePrefix = 'PMPD',
     fineLogger = false,
     maxFine = 100000, -- the most that /fine takes
-    objects = {
+    objects = { -- props of the map (its props.json)
         cone = { model = `road_cone`, freeze = false },
         barrier = { model = `wo_jersey`, freeze = true },
+        roadsign = { model = `stop_sign`, freeze = true },
+        tent = { model = `sh_gazebo0`, freeze = true },
+        light = { model = `street_lamp`, freeze = true },
+        chair = { model = `ho_chair_white`, freeze = true },
+        tabe = { model = `picnic_table`, freeze = true }, -- spelled as in the original
     },
 
     locations = {

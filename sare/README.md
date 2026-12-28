@@ -116,7 +116,7 @@ the originals.
 | The yard of the workshop | Tow job: walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
 | Meridian General, the reception | Check in with E when you are hurt, for $2000. Only while fewer than two medics are on duty |
 | Meridian General, the staff room | Ambulance job, which a boss or an admin gives (`/setjob 1 ambulance 4`): go on duty at the counter, take bandages and first aid from the lockers. The ambulance is under the canopy outside |
-| Meridian Police, the reception | Go on duty with E. The police job comes from a boss or an admin (`/setjob 1 police 4`). Equipment is in the armoury, evidence lockers in the offices, cars in the lane behind the gate, and impounded cars in the yard. Handcuffs are an item; Z, then Job, has the rest: escort, put in the car, jail. `/fine` writes a fine, `/cam 1` and `/cam 2` show the cameras |
+| Meridian Police, the reception | Go on duty with E. The police job comes from a boss or an admin (`/setjob 1 police 4`). Equipment is in the armoury, evidence lockers in the offices, cars in the lane behind the gate, and impounded cars in the yard. Press Z: Citizen, then Interaction, has handcuffs (you need the item) and the car, and Job has escort, search, jail, cones and barriers. `/fine` writes a fine, `/cam 1` and `/cam 2` show the cameras |
 | Hall 9 at the port, the small door | Recycling job, open to everyone: clock in, fetch the package below the yellow marker and hand it in for materials |
 | Big Lou Scrap, east of town | E at the office hut for the list of cars they take. Drive one below the crane and press E for its materials. Not cars that a player owns |
 | Pawn & Loan on Harbor Avenue, the yellow shop | Sell jewellery and electronics, or have it melted to gold bars |
@@ -152,7 +152,7 @@ Also different:
 - A hit always lands on the chest: SARE does not know where a shot landed.
 
 - `qbx_police`: spike strips and helicopters are off, because SARE's tyres cannot burst and it has
-  no aircraft. The cone and the barrier are the map's own.
+  no aircraft. The cone, the barrier, the sign, the tent and the light are the map's own.
 
 ## Where things are
 
