@@ -7,26 +7,35 @@ LGPL-3.0); Qbox is made by the [Qbox Project](https://github.com/Qbox-project).
 
 **Early version.** Tried in the game: making a character, jobs, money, items,
 `qbx_cityhall`, buying, test driving and financing a car, locking it, parking it,
-the impound lot, the boss menu, and the garbage, trucker, taxi, bus and tow jobs.
+the impound lot, the boss menu, `ox_inventory` with shops, boots and glove boxes, and
+the garbage, trucker, taxi, bus and tow jobs.
 
 ## Install
 
-You need SARE 0.73.0 or newer, both the server and the game.
+You need SARE 0.74.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
 2. Copy everything in this repository's `sare/ox_lib` over that folder and
    replace the files that are there.
-3. Put this repository in `server-data/resources/[qbx]/qbx_core`. The folder must
+3. Download [ox_inventory 2.45.0](https://github.com/communityox/ox_inventory/releases)
+   (the release zip, which has the built web page) and
+   [qbx_vehicles](https://github.com/Qbox-project/qbx_vehicles) into `[qbx]` too. Copy
+   `sare/resources/ox_inventory` over the first, and put `items.lua` from
+   [txAdminRecipe](https://github.com/Qbox-project/txAdminRecipe) in its `data` folder.
+4. Put this repository in `server-data/resources/[qbx]/qbx_core`. The folder must
    have that name.
-4. In `server.cfg`, use these lines in place of SARE Box's and SARE RP's
+5. In `server.cfg`, use these lines in place of SARE Box's and SARE RP's
    `ensure` lines. Qbox is a framework of its own and does not run beside them.
 
    ```cfg
    set sare_db_file "db/qbox.db"
    set onesync_enableInfinity 1
    set sv_stateBagStrictMode false
-   set inventory:framework qbx
+   setr inventory:framework qbx
+   setr inventory:weight 85000
+   setr inventory:keys ["TAB", "K", "F1"]
+   set inventory:clearstashes ""
 
    ensure mapmanager
    ensure chat
@@ -35,16 +44,21 @@ You need SARE 0.73.0 or newer, both the server and the game.
    ensure oxmysql
    ensure ox_lib
    ensure qbx_core
+   ensure qbx_vehicles
+   ensure ox_inventory
    ```
+
+   Keep `clearstashes` empty. The database does not note when a stash was last
+   changed, so ox_inventory would empty those that are in use after six months.
 
    The database file must be Qbox's own: SARE Box also has a table called
    `players`. The tables are made at the first start.
-5. Start the server and join. The character menu opens by itself.
+6. Start the server and join. The character menu opens by itself.
 
 ### A server made with SARE's `install-vps.sh`
 
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
-Port Meridian, with `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
+Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
 `qbx_taxijob`, `qbx_busjob`, `qbx_towjob` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
@@ -57,12 +71,12 @@ version does not start, the one from before runs on. Changes you make inside `[q
 replaced at an update, so keep your own scripts next to it in `[local]`. `--no-auto`
 turns it off.
 
-`oxmysql` comes with SARE. Do not install the original, or `ox_inventory`,
-`qbx_idcard` or `qb-core`: this resource answers to those last three names.
+`oxmysql` comes with SARE. Do not install the original, or `qbx_idcard` or `qb-core`:
+this resource answers to those last two names.
 
 ## Try it
 
-In the game: `/inventory`, `/use water`, `/me waves`. Admins: `/optin` first, then
+In the game: Tab for the inventory, 1 to 5 for its first items, `/me waves`. Admins: `/optin` first, then
 `/car taxi` and `/dv`. The cars are the map's own, such as `sedan` and `police`. In the server console, with the
 player's server ID:
 
@@ -84,6 +98,9 @@ the originals.
 
 | Where | What |
 | --- | --- |
+| Quickmoon 24/7 and the gas stations | Food, drinks, a phone and a radio: stand at the counter and press E |
+| Torque & Sons, at the workshop | Lockpicks, repair kits and cleaning kits |
+| Behind a car | K opens the boot. In a car, Tab shows the glove box |
 | Vanterra Motors | Stand by a car outside and press E: test drive, buy or finance. The desk inside takes payments |
 | Harborlight Parking | Drive in and press E to park. Press E at the machine to take a car out |
 | Impound lot, at the workshop | Cars that were left outside, for a fee |
@@ -95,13 +112,13 @@ the originals.
 | The yard of the workshop | Tow job: walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
 
 City Hall gives out the jobs. Z opens the action menu, and L locks and unlocks your car. Players can choose other keys under Controls in the
-menu. The cars and their prices are in `sare/vehicles.lua`.
+menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and their prices are in `sare/vehicles.lua`.
 
 | Works | Does not work |
 | --- | --- |
-| `exports.qbx_core`, `QBCore` through `qb-core`, player data, groups | The original `ox_inventory` and phones: their web pages show, but the scripts need more functions |
+| `exports.qbx_core`, `QBCore` through `qb-core`, player data, groups | Phones: their web pages show, but the scripts need more functions |
 | `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, the radial menu (as a list), input dialogs, progress bars | Icons, colours and positions in those menus |
-| `exports.ox_inventory` on the server: `AddItem`, `RemoveItem`, `GetItemCount`, `CanCarryItem`, `Search` and more | Stashes, shops, dropping items, weapons as items |
+| `ox_inventory`, with all its exports: items, shops, stashes, drops, boots and glove boxes | Weapons as items |
 | `MySQL.query`, `insert`, `update`, `prepare`, `transaction` | SQL that SQLite does not have; see SARE's `docs/database.md` |
 | `IsControlJustPressed(0, 38)`, blips | `ox_target`, props made by a client script, GTA V animations and scenarios |
 
@@ -118,7 +135,6 @@ Also different:
 | `sare/natives.lua`, `sare/client-natives.lua` | Stand-ins for FiveM functions SARE does not have |
 | `sare/character.lua` | Character menu, in place of `client/character.lua` |
 | `sare/spawn.lua` | Puts a character back where it was |
-| `sare/inventory.lua`, `data/items.lua` | A small inventory behind `exports.ox_inventory` |
 | `sare/idcard.lua` | Cards behind `exports.qbx_idcard` |
 | `sare/install-vps.sh` | Changes a rented SARE server to Qbox and back |
 | `sare/ox_lib/` | Files to copy over ox_lib |
