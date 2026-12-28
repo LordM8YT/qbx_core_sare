@@ -1,0 +1,7 @@
+
+/* SARE: beside the round map, and under the box in the top corner. */
+#playerhud { left: 28vh; bottom: 2vh; }
+#money-container { top: 16vh; }
+/* and the street names clear of the compass */
+.street1 { right: 57%; }
+.street2 { left: 57%; }
