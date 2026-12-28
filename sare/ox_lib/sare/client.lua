@@ -16,8 +16,6 @@ end
 cache.playerId = PlayerId()
 cache.serverId = GetPlayerServerId(cache.playerId)
 cache.ped = PlayerPedId()
--- SARE does not tell client scripts which vehicle a player sits in, only that
--- they sit in one (IsPedInAnyVehicle).
 cache.vehicle, cache.seat, cache.weapon = false, false, false
 
 local function setCache(key, value)
@@ -33,6 +31,12 @@ CreateThread(function()
         setCache('playerId', PlayerId())
         setCache('serverId', GetPlayerServerId(PlayerId()))
         setCache('ped', ped)
+        -- Only the driver sits in a SARE vehicle
+        local vehicle = GetVehiclePedIsIn and GetVehiclePedIsIn(ped, false) or 0
+        if vehicle == 0 then vehicle = false end
+        if vehicle ~= cache.vehicle then setCache('seat', false) end
+        setCache('vehicle', vehicle)
+        setCache('seat', vehicle and -1)
         Wait(100)
     end
 end)
@@ -85,11 +89,12 @@ define('isTextUIOpen', function() return shownText ~= nil, shownText end)
 local contexts = {}
 local openContext
 
----Metadata is a hover card in ox_lib. Here it follows the description.
+---Metadata is a hover card and progress a bar in ox_lib. Here they follow the description.
 ---@param option table
 ---@return string?
 local function describe(option)
     local lines = { option.description }
+    if option.progress then lines[#lines + 1] = ('%d%%'):format(math.floor(option.progress + 0.5)) end
     local metadata = option.metadata
     if type(metadata) == 'string' then
         lines[#lines + 1] = metadata
@@ -220,6 +225,125 @@ define('setMenuOptions', function(id, options, index)
 end)
 define('getOpenMenu', function() return openContext and openContext:match('^menu:(.*)') end)
 
+-- The radial menu is a context menu here --------------------------------------
+
+---@type table<string, table>
+local radials = {}
+---@type table[] items of the first menu
+local radialItems = {}
+local openRadial
+local radialDisabled = false
+
+---@param id string? the first menu without one
+---@param back string[]? the menus on the way here; '' is the first
+local function showRadial(id, back)
+    back = back or {}
+    local radial = id and radials[id]
+    if id and not radial then error('No radial menu with such id found.') end
+    local options = {}
+    if #back > 0 then
+        options[1] = {
+            title = '← Back',
+            onSelect = function()
+                local to = table.remove(back)
+                showRadial(to ~= '' and to or nil, back)
+            end,
+        }
+    end
+    for i, item in ipairs(radial and radial.items or radialItems) do
+        options[#options + 1] = {
+            -- Labels have hard line breaks to fit in a slice
+            title = tostring(item.label):gsub('%s*\n%s*', ' '),
+            onSelect = function()
+                local onSelect, resource = item.onSelect, radial and radial.resource or item.resource
+                if item.menu then
+                    back[#back + 1] = id or ''
+                    showRadial(item.menu, back)
+                elseif item.keepOpen then
+                    showRadial(id, back)
+                else
+                    openRadial = nil
+                end
+                if type(onSelect) == 'string' then
+                    exports[resource][onSelect](0, id, i)
+                elseif onSelect then
+                    onSelect(id, i)
+                end
+            end,
+        }
+    end
+    openRadial = { id = id, back = back }
+    contexts['ox_lib:radial'] = {
+        id = 'ox_lib:radial',
+        title = radial and 'Menu' or 'Actions',
+        options = options,
+        onExit = function() openRadial = nil end,
+    }
+    showContext('ox_lib:radial')
+end
+
+local function hideRadial()
+    if not openRadial then return end
+    openRadial = nil
+    if openContext == 'ox_lib:radial' then lib.hideContext() end
+end
+
+---Show the menu again when what it shows changed.
+local function refreshRadial(id)
+    if openRadial and openRadial.id == id then showRadial(id, openRadial.back) end
+end
+
+define('registerRadial', function(radial)
+    radial.resource = GetInvokingResource()
+    radials[radial.id] = radial
+    refreshRadial(radial.id)
+end)
+define('getCurrentRadialId', function() return openRadial and openRadial.id end)
+define('hideRadial', hideRadial)
+define('addRadialItem', function(items)
+    if table.type(items) ~= 'array' then items = { items } end
+    for _, item in ipairs(items) do
+        item.resource = GetInvokingResource()
+        local place = #radialItems + 1
+        for i, other in ipairs(radialItems) do
+            if other.id == item.id then place = i end
+        end
+        radialItems[place] = item
+    end
+    refreshRadial(nil)
+end)
+define('removeRadialItem', function(id)
+    for i, item in ipairs(radialItems) do
+        if item.id == id then
+            table.remove(radialItems, i)
+            return refreshRadial(nil)
+        end
+    end
+end)
+define('clearRadialItems', function()
+    table.wipe(radialItems)
+    refreshRadial(nil)
+end)
+define('disableRadial', function(state)
+    radialDisabled = state
+    if state then hideRadial() end
+end)
+AddEventHandler('onClientResourceStop', function(resource)
+    for i = #radialItems, 1, -1 do
+        if radialItems[i].resource == resource then table.remove(radialItems, i) end
+    end
+end)
+lib.addKeybind({
+    name = 'ox_lib-radial',
+    description = 'Open the action menu',
+    defaultKey = 'Z',
+    onPressed = function()
+        if openRadial then return hideRadial() end
+        if radialDisabled or openContext or #radialItems == 0 or IsPauseMenuActive() then return end
+        showRadial()
+    end,
+})
+
 -- Dialogs --------------------------------------------------------------------
 
 local dialogOpen = false
@@ -283,10 +407,16 @@ local function progress(data)
     while progressing do Wait(0) end
     progressing = true
     local finished = UI.progressBar({ label = data.label or '', duration = data.duration })
+    -- Cancelled by a script: SARE's bar ends by itself
+    if progressing == 'cancelled' then finished = false end
     progressing = false
     return finished
 end
 
 define('progressBar', progress)
 define('progressCircle', progress)
-define('progressActive', function() return progressing end)
+define('progressActive', function() return progressing ~= false end)
+define('cancelProgress', function()
+    if not progressing then error('No progress bar is active') end
+    progressing = 'cancelled'
+end)

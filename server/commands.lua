@@ -216,7 +216,14 @@ lib.addCommand('dv', {
     local radius = args[locale('command.dv.params.radius.name')]
 
     if pedCars[1] == 0 or radius then -- Only execute when player is not in a vehicle or radius is explicitly defined
-        pedCars = lib.callback.await('qbx_core:client:getVehiclesInRadius', source, radius)
+        -- On SARE the server knows every vehicle, so the game does not have to look
+        local coords = GetEntityCoords(ped)
+        pedCars = {}
+        for _, vehicle in ipairs(GetAllVehicles()) do
+            if #(coords - GetEntityCoords(vehicle)) <= (radius or 5.0) then
+                pedCars[#pedCars + 1] = NetworkGetNetworkIdFromEntity(vehicle)
+            end
+        end
     else
         pedCars[1] = NetworkGetNetworkIdFromEntity(pedCars[1])
     end

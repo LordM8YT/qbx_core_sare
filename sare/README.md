@@ -5,13 +5,13 @@ It keeps Qbox's code, exports, events and data, and changes only what needs
 FiveM or GTA V. The fork has the licence of the original (GPL-3.0, with parts
 LGPL-3.0); Qbox is made by the [Qbox Project](https://github.com/Qbox-project).
 
-**Early version.** Tested with automated players on `sa-server`: making a
-character, logging in and out, jobs, money, items and position, and Qbox's own
-`qbx_cityhall`. Not yet tested by people in the game.
+**Early version.** Tried in the game: making a character, jobs, money, items,
+`qbx_cityhall`, buying, test driving and financing a car, locking it, parking it,
+the impound lot, the boss menu, and the garbage, trucker, taxi, bus and tow jobs.
 
 ## Install
 
-You need SARE 0.65.0 or newer, both the server and the game.
+You need SARE 0.73.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
@@ -25,6 +25,7 @@ You need SARE 0.65.0 or newer, both the server and the game.
    ```cfg
    set sare_db_file "db/qbox.db"
    set onesync_enableInfinity 1
+   set sv_stateBagStrictMode false
    set inventory:framework qbx
 
    ensure mapmanager
@@ -40,12 +41,29 @@ You need SARE 0.65.0 or newer, both the server and the game.
    `players`. The tables are made at the first start.
 5. Start the server and join. The character menu opens by itself.
 
+### A server made with SARE's `install-vps.sh`
+
+`sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
+Port Meridian, with `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
+`qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+staff, bans and the server's name, and `--undo` brings the old scripts back.
+Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
+to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
+
+With `--auto` the server updates Qbox by itself: every night from 05:15 it takes the
+newest version of this repository's `main` branch, if nobody is playing. If the new
+version does not start, the one from before runs on. Changes you make inside `[qbx]` are
+replaced at an update, so keep your own scripts next to it in `[local]`. `--no-auto`
+turns it off.
+
 `oxmysql` comes with SARE. Do not install the original, or `ox_inventory`,
 `qbx_idcard` or `qb-core`: this resource answers to those last three names.
 
 ## Try it
 
-In the game: `/inventory`, `/use water`. In the server console, with the
+In the game: `/inventory`, `/use water`, `/me waves`. Admins: `/optin` first, then
+`/car taxi` and `/dv`. The cars are the map's own, such as `sedan` and `police`. In the server console, with the
 player's server ID:
 
 ```
@@ -60,21 +78,35 @@ givemoney 1 cash 250
 3. Start the server and join. A missing function is an error with its name in the
    server console or the F8 console.
 
-`qbx_cityhall` works like that, with no change to its code: walk to it, press E,
-buy a licence, choose a job.
+`qbx_cityhall`, the vehicle resources and the jobs work like that, with no change to their
+code. `sare/resources` has their config for Port Meridian: copy those files over
+the originals.
+
+| Where | What |
+| --- | --- |
+| Vanterra Motors | Stand by a car outside and press E: test drive, buy or finance. The desk inside takes payments |
+| Harborlight Parking | Drive in and press E to park. Press E at the machine to take a car out |
+| Impound lot, at the workshop | Cars that were left outside, for a fee |
+| Police station, hospital, workshop, taxi depot | Boss menu, for the highest grade |
+| Courier office by the harbour | Garbage job: talk at the counter for a truck and a route |
+| The yard outside it | Trucker job: rent a pickup, load boxes behind it and deliver them; pick up the paycheck there |
+| Sunline Cabs, by the door | Taxi job: take a cab, press Z, then Job and NPC Mission. The customer waits at the blip; E picks up and drops off. Park the cab in the yard with E |
+| The kerb of Willow Street in front of it | Bus job: E for a bus, then drive from stop to stop. E at the same place ends the shift. SARE has no bus yet, so it is an SUV |
+| The yard of the workshop | Tow job: walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
+
+City Hall gives out the jobs. Z opens the action menu, and L locks and unlocks your car. Players can choose other keys under Controls in the
+menu. The cars and their prices are in `sare/vehicles.lua`.
 
 | Works | Does not work |
 | --- | --- |
-| `exports.qbx_core`, `QBCore` through `qb-core`, player data, groups | Web pages (`ui_page`, `SendNUIMessage`), so no original `ox_inventory` or phone |
-| `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, input dialogs, progress bars | Icons, colours and positions in those menus; lines and markers in the world |
+| `exports.qbx_core`, `QBCore` through `qb-core`, player data, groups | The original `ox_inventory` and phones: their web pages show, but the scripts need more functions |
+| `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, the radial menu (as a list), input dialogs, progress bars | Icons, colours and positions in those menus |
 | `exports.ox_inventory` on the server: `AddItem`, `RemoveItem`, `GetItemCount`, `CanCarryItem`, `Search` and more | Stashes, shops, dropping items, weapons as items |
 | `MySQL.query`, `insert`, `update`, `prepare`, `transaction` | SQL that SQLite does not have; see SARE's `docs/database.md` |
-| `IsControlJustPressed(0, 38)`, blips | `ox_target`, peds made by a client script (their zones and menus work, but nobody stands there), GTA V animations and scenarios |
+| `IsControlJustPressed(0, 38)`, blips | `ox_target`, props made by a client script, GTA V animations and scenarios |
 
 Also different:
 
-- `cache.vehicle` is always `false`: a client script cannot see which car the
-  player sits in.
 - The saved position belongs to the map. After you change the map, characters
   can wake up in the wrong place.
 - There is no armour.
@@ -88,5 +120,8 @@ Also different:
 | `sare/spawn.lua` | Puts a character back where it was |
 | `sare/inventory.lua`, `data/items.lua` | A small inventory behind `exports.ox_inventory` |
 | `sare/idcard.lua` | Cards behind `exports.qbx_idcard` |
+| `sare/install-vps.sh` | Changes a rented SARE server to Qbox and back |
 | `sare/ox_lib/` | Files to copy over ox_lib |
-| `migrations/001_qbx_core.sql` | The tables, for SQLite |
+| `sare/vehicles.lua`, `sare/vehicles-server.lua` | The map's cars, in place of GTA V's, and their locks |
+| `sare/resources/` | Config with places in Port Meridian for Qbox's other resources |
+| `migrations/` | The tables, for SQLite |

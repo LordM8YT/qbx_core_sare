@@ -185,14 +185,8 @@ AddStateBagChangeHandler('me', nil, function(bagName, _, value)
     -- Distance check to make sure that players do not see others me from 100s of meters away --
     if not isLocalPlayer and #(GetEntityCoords(playerPed) - GetEntityCoords(cache.ped)) > config.meCommand.distance then return end
 
-    CreateThread(function()
-        local displayTime = config.meCommand.displayTime + GetGameTimer()
-        while displayTime > GetGameTimer() do
-            playerPed = isLocalPlayer and cache.ped or GetPlayerPed(playerId)
-            qbx.drawText3d({text = value, coords = GetEntityCoords(playerPed)})
-            Wait(0)
-        end
-    end)
+    -- SARE has no text in the world, so it is a line in the chat of everyone near
+    TriggerEvent('chat:addMessage', { args = { ('* %s %s'):format(GetPlayerName(playerId), value) } })
 end)
 
 -- Listen to Shared being updated
@@ -237,6 +231,8 @@ end)
 -- Clear vehicle peds
 ---@param vehicle number
 ---@param init boolean
+-- SARE's server makes the whole vehicle, so there is nothing left to do here
+if NetworkDoesEntityExistWithNetworkId then
 qbx.entityStateHandler('initVehicle', function(vehicle, _, init)
     if not init then return end
 
@@ -261,3 +257,4 @@ qbx.entityStateHandler('initVehicle', function(vehicle, _, init)
         state:set('initVehicle', nil, true)
     end)
 end)
+end

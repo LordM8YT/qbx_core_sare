@@ -286,27 +286,10 @@ if isServer then
     ---@param netId integer
     ---@param props table
     ---@return boolean success
-    local function setSpawnedVehicleProps(veh, netId, props)
-        local owner = NetworkGetEntityOwner(veh)
-        if owner ~= -1 then
-            TriggerClientEvent('qbx_core:client:setVehicleProperties', owner, netId, props)
-        end
-
-        return (pcall(function()
-            local plateMatched = false
-            lib.waitFor(function()
-                if qbx.string.trim(GetVehicleNumberPlateText(veh)) == qbx.string.trim(props.plate) then
-                    local currentOwner = NetworkGetEntityOwner(veh)
-                    assert(currentOwner == owner, ('Owner changed during vehicle init. expected=%s, actual=%s'):format(owner, currentOwner))
-                    --- check that the plate matches twice, 100ms apart as a bug has been observed in which server side matches but plate is not observed by clients to match
-                    if plateMatched then
-                        return true
-                    end
-                    plateMatched = true
-                    Wait(100)
-                end
-            end, 'Failed to set vehicle properties within 1 second', 1000)
-        end))
+    -- SARE: the server owns the vehicle, so no player's game has to do this
+    local function setSpawnedVehicleProps(veh, _, props)
+        lib.setVehicleProperties(veh, props)
+        return DoesEntityExist(veh)
     end
 
     ---Creates a vehicle on the server-side and returns its `netId`.

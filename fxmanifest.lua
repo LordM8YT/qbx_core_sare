@@ -42,6 +42,7 @@ server_scripts {
     'sare/inventory.lua',
     'sare/idcard.lua',
     'sare/spawn.lua',
+    'sare/vehicles-server.lua',
     'bridge/qb/server/main.lua',
 }
 
@@ -53,7 +54,7 @@ files {
     'shared/jobs.lua',
     'shared/locations.lua',
     'shared/main.lua',
-    'shared/vehicles.lua',
+    'sare/vehicles.lua',
     'shared/weapons.lua',
     'bridge/qb/client/functions.lua',
     'bridge/qb/client/drawtext.lua',
@@ -67,6 +68,7 @@ files {
 
 dependencies {
     '/server:10731',
+    '/sare:0.73',
     '/onesync',
     'ox_lib',
     'oxmysql',

@@ -1,0 +1,308 @@
+#!/usr/bin/env bash
+# Changes a SARE server made with SARE's tools/server/install-vps.sh from SARE
+# Box / SARE RP to Qbox, on the same map (Port Meridian).
+#
+#   sudo bash install-vps.sh          Qbox (also run this again to update it)
+#   sudo bash install-vps.sh --clean  the same, and removes SARE Box, SARE RP and
+#                                     the examples (a copy stays on the machine)
+#   sudo bash install-vps.sh --undo   back to the scripts from before
+#
+# With --auto (together with --clean or alone) the server also looks for a new
+# version of this repository's main branch every night, and changes to it when
+# nobody is playing. A version that does not start is taken out again.
+# --no-auto turns that off.
+#
+# The admin panel, its accounts, in-game staff, bans, reports, the server's name
+# and its address stay as they are. Characters do not move over: Qbox has a
+# database of its own (db/qbox.db). The old one is kept, so --undo brings
+# everybody's character back.
+set -euo pipefail
+umask 022
+
+ROOT=${SARE_ROOT:-/opt/sare}
+DATA=$ROOT/server-data
+CFG=$DATA/server.cfg
+OLD=/var/backups/sare/before-qbox.tar.gz   # what --clean removed, for --undo
+QBX="$DATA/resources/[local]/[qbx]"   # [local] is kept when SARE's scripts are updated
+FORK=https://github.com/LordM8YT/qbx_core_sare
+FORK_REF=${QBX_REF:-main}
+# Qbox's own resources, unchanged but for the places in sare/resources. In the
+# order they start.
+RESOURCES="
+qbx_cityhall    069a5533d2cb34bd06cd0443186386da74e308d5
+qbx_vehicles    53aca143103cd1b505aacd9b66f8ac5d100d0a88
+qbx_garages     5215769ebfbefe218f9ada46a8e0c69d2ace2959
+qbx_vehiclekeys c756e1b24f86e747890af0d9d4ab14d5b0665253
+qbx_vehicleshop b2e4a9ce808800385150a59501ffe46795975cf7
+qbx_management  74be24cffb8f83bbb626e752d9a937de85073887
+qbx_garbagejob  ffb8be8d211ce4d0737b16d038e003b3052f95f5
+qbx_truckerjob  6fc61c5ef7babae5648295287b4d026b89da6cb6
+qbx_taxijob     15b8d86816efaba5461b6bdb9a241f92aae0d218
+qbx_busjob      c4ba2cb30ff868b9abdb781b111b228e826e0972
+qbx_towjob      091c916f2fb6540b45031f7e95a81f60eaac507e
+qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
+"
+NAMES=$(awk 'NF { print $1 }' <<< "$RESOURCES")
+SARE=0.73.0   # the oldest SARE that runs all this
+OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
+OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+step() { echo; echo "== $*"; }
+
+AUTO=/usr/local/sbin/sare-qbox-update
+UNITS=/etc/systemd/system
+STATE=/var/lib/sare-qbox   # the commit that runs, and the last one tried
+
+undo=
+clean=
+auto=
+for option; do
+    case $option in
+        --undo) undo=1 ;;
+        --clean) clean=1 ;;
+        --auto) auto=on ;;
+        --no-auto) auto=off ;;
+        *) die "unknown option $option" ;;
+    esac
+done
+[[ $EUID -eq 0 ]] || die "run this with sudo"
+[[ -f $CFG ]] || die "there is no SARE server in $ROOT"
+[[ -n $undo || -x $ROOT/server/sa-server ]] || die "there is no SARE server program in $ROOT"
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# Writes server.cfg with Qbox on or off. Turning it off gives back exactly the
+# lines that were there, with changes made to other lines since then.
+write_cfg() {
+    python3 -I - "$CFG" "$1" $NAMES > "$work/server.cfg" <<'PY'
+import re, sys
+path, mode, *names = sys.argv[1:]
+BEGIN, END, OFF = "# >>> qbox", "# <<< qbox", "#qbox-off# "
+BLOCK = f"""{BEGIN} (written by qbx_core/sare/install-vps.sh, --undo removes it)
+set sare_db_file "db/qbox.db"
+set onesync_enableInfinity 1
+set sv_stateBagStrictMode false
+set inventory:framework qbx
+set qbx:acknowledge true
+add_ace group.admin admin allow
+ensure sare-rp-map
+ensure oxmysql
+ensure ox_lib
+ensure qbx_core
+{chr(10).join("ensure " + name for name in names)}
+{END}
+"""
+# SARE Box, SARE RP, their add-ons and other game modes do not run beside Qbox.
+OTHERS = re.compile(r"\s*(ensure|start)\s+[\"']?(\[?sare[-_]?box\S*|\[?sare[-_]rp\S*|sare_\S+|basic-gamemode|oxmysql)", re.I)
+out, inside = [], False
+for line in open(path, encoding="utf-8").read().splitlines(keepends=True):
+    if line.startswith(BEGIN): inside = True
+    if not inside: out.append(line.removeprefix(OFF))
+    if line.startswith(END): inside = False
+if inside: sys.exit("server.cfg has a Qbox block without an end")
+if mode == "on":
+    at = [i for i, line in enumerate(out) if OTHERS.match(line)]
+    if not at:
+        at = [i + 1 for i, line in enumerate(out) if re.match(r"\s*ensure\s", line)][-1:]
+    if not at: sys.exit("server.cfg has no ensure lines")
+    out = [OFF + line if OTHERS.match(line) else line for line in out]
+    out.insert(at[0], BLOCK)
+sys.stdout.write("".join(out))
+PY
+    # Same owner and rights as before: it can hold passwords.
+    cat "$work/server.cfg" > "$CFG"
+}
+
+# Did all of Qbox start, without errors in its files?
+started() {
+    local name
+    for name in ox_lib qbx_core $NAMES; do
+        grep -qx "Started resource $name" "$work/log" || return 1
+    done
+}
+
+# Starts the server and waits until it takes players.
+start() {
+    local since=$EPOCHSECONDS
+    systemctl start sare || return 1
+    for _ in $(seq 60); do
+        journalctl -u sare --since "@$since" --no-pager -o cat > "$work/log" 2>/dev/null || true
+        if ss -Hltn 'sport = :7777' | grep -q . && { [[ $1 == off ]] || started; }; then
+            sleep 3
+            systemctl is-active --quiet sare && return 0
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+no_auto() {
+    [[ ! -e $UNITS/sare-qbox-update.timer ]] || systemctl disable --now sare-qbox-update.timer
+    rm -f "$UNITS/sare-qbox-update.timer" "$UNITS/sare-qbox-update.service" "$AUTO"
+}
+
+if [[ $auto == off ]]; then
+    no_auto
+    echo "Qbox no longer updates itself. To update it: run this script again."
+    exit 0
+fi
+
+if [[ -n $undo ]]; then
+    no_auto
+    systemctl stop sare
+    [[ ! -f $OLD ]] || tar -xzf "$OLD" -C "$DATA" --skip-old-files
+    write_cfg off
+    start off || { journalctl -u sare -n 40 --no-pager >&2; die "the server did not start"; }
+    [[ ! -f $OLD ]] || mv "$OLD" "${OLD%.tar.gz}-$(date +%F-%H%M%S).tar.gz"
+    echo
+    echo "THE OLD SCRIPTS ARE BACK. Qbox characters are kept in $DATA/db/qbox.db."
+    exit 0
+fi
+
+has=$(grep -aoE 'SARE-Server/[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/server/sa-server" | head -n 1 | cut -d/ -f2 || true)
+[[ $(printf '%s\n' "$SARE" "${has:-0}" | sort -V | head -n 1) == "$SARE" ]] ||
+    die "this Qbox needs SARE $SARE, and the server has ${has:-an older one}. It looks for updates every half hour and takes them when nobody plays; run this again after that"
+
+step "Packages"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q
+apt-get install -yq git curl unzip python3 iproute2
+
+# get <repository> <commit or branch> <folder>
+get() {
+    git init -q "$3"
+    git -C "$3" fetch -q --depth 1 "$1" "$2" || die "could not download $1"
+    git -C "$3" checkout -q FETCH_HEAD
+    commit=$(git -C "$3" rev-parse HEAD)
+    rm -rf "$3/.git"
+}
+
+step "Qbox"
+new=$work/qbx
+mkdir "$new"
+get "$FORK" "$FORK_REF" "$new/qbx_core"
+version=$commit
+curl -fsSL --retry 3 -o "$work/ox_lib.zip" "$OX_LIB" || die "could not download ox_lib"
+echo "$OX_LIB_SUM  $work/ox_lib.zip" | sha256sum --check --quiet || die "ox_lib does not match its checksum"
+unzip -q "$work/ox_lib.zip" -d "$new"
+cp -a "$new/qbx_core/sare/ox_lib/." "$new/ox_lib/"
+while read -r name ref; do
+    [[ -z $name ]] || get "https://github.com/Qbox-project/$name" "$ref" "$new/$name"
+done <<< "$RESOURCES"
+cp -a "$new/qbx_core/sare/resources/." "$new/"
+# The city hall in Port Meridian, in place of the one in Los Santos.
+sed -i 's/vec3(-265.0, -963.6, 31.2)/vec3(2660.0, -1541.1, 10.34)/' "$new/qbx_cityhall/config/shared.lua"
+sed -i 's/vec4(-262.79, -964.18, 30.22, 181.71)/vec4(2660.0, -1541.1, 10.34, 0.0)/' "$new/qbx_cityhall/config/client.lua"
+grep -q 2660.0 "$new/qbx_cityhall/config/shared.lua" && grep -q 2660.0 "$new/qbx_cityhall/config/client.lua" ||
+    die "qbx_cityhall's config has changed"
+
+step "Backup"
+# Take Qbox's database along in the nightly backup too.
+if [[ -f /usr/local/sbin/sare-backup ]] && ! grep -q qbox.db /usr/local/sbin/sare-backup; then
+    sed -i "s|^\[\[ ! -f db/sare.db \]\].*|&\n[[ ! -f db/qbox.db ]] \|\| sqlite3 db/qbox.db \".backup '\$out/db/qbox.db'\"|" /usr/local/sbin/sare-backup
+fi
+[[ ! -x /usr/local/sbin/sare-backup ]] || /usr/local/sbin/sare-backup
+
+step "Change over"
+systemctl stop sare
+mkdir -p "$(dirname "$QBX")" "$STATE"
+echo "$version" > "$STATE/tried"
+# The Qbox from before, for when the new one does not start.
+before=$work/before
+cp -p "$CFG" "$work/before.cfg"
+[[ ! -d $QBX ]] || mv "$QBX" "$before"
+mv "$new" "$QBX"
+chown -R --reference="$DATA/resources" "$DATA/resources/[local]"
+write_cfg on
+if ! start on; then
+    cat "$work/log" >&2
+    systemctl stop sare || true
+    rm -rf "$QBX"
+    [[ ! -d $before ]] || mv "$before" "$QBX"
+    cat "$work/before.cfg" > "$CFG"
+    systemctl start sare
+    die "This Qbox did not start. What ran before is running again; the log is above"
+fi
+echo "$version" > "$STATE/installed"
+
+if [[ -n $clean ]]; then
+    step "Clean up"
+    # What Qbox does not use: everything but the managers, chat, moderation and
+    # oxmysql, the map's spawn points, and your own scripts in [local].
+    cd "$DATA"
+    unused=()
+    for item in resources/\[sarebox\] resources/\[examples\] resources/\[gamemodes\] resources/\[sare-rp\]/* db/sare.db*; do
+        [[ ! -e $item || $item == */sare-rp-map ]] || unused+=("$item")
+    done
+    if [[ ${#unused[@]} -gt 0 ]]; then
+        # The first copy has everything; do not replace it when run again.
+        copy=$OLD
+        [[ ! -e $OLD ]] || copy=${OLD%.tar.gz}-$(date +%F-%H%M%S).tar.gz
+        mkdir -p "$(dirname "$copy")"
+        (umask 077 && tar -czf "$copy" -- "${unused[@]}")
+        tar -tzf "$copy" >/dev/null
+        systemctl stop sare
+        rm -rf -- "${unused[@]}"
+        start on || { cat "$work/log" >&2; die "the server did not start; the removed files are in $copy"; }
+        printf 'Removed: %s\n' "${unused[@]}"
+        echo "A copy is in $copy"
+    fi
+fi
+
+if [[ $auto == on ]]; then
+    step "Automatic updates"
+    cat > "$AUTO.new" <<UPDATE
+#!/usr/bin/env bash
+# Changes to the newest version of $FORK when nobody plays.
+set -euo pipefail
+new=\$(git ls-remote $FORK refs/heads/main | cut -f1)
+[[ \$new =~ ^[0-9a-f]{40}\$ ]] || { echo "No answer from GitHub."; exit 1; }
+# Also not one that did not start last time.
+! grep -qx "\$new" $STATE/installed $STATE/tried || exit 0
+players=\$(journalctl -u sare --since "-30 days" --no-pager -o cat | awk '
+    /^Server started/ { n = 0 }
+    /^Player .* \([0-9]+\) joined, / { n++ }
+    /^Player .* \([0-9]+\) left \(/ { if (n) n-- }
+    END { print n + 0 }')
+[[ \$players == 0 ]] || { echo "\$players are playing. Later."; exit 0; }
+work=\$(mktemp -d); trap 'rm -rf "\$work"' EXIT
+git init -q "\$work"
+git -C "\$work" fetch -q --depth 1 $FORK "\$new"
+git -C "\$work" show FETCH_HEAD:sare/install-vps.sh > "\$work/install.sh"
+SARE_ROOT=$ROOT QBX_REF=\$new bash "\$work/install.sh" --auto
+UPDATE
+    chmod 755 "$AUTO.new"
+    mv "$AUTO.new" "$AUTO"   # it may be what runs this
+    cat > "$UNITS/sare-qbox-update.service" <<UNIT
+[Unit]
+Description=Update Qbox on the SARE server
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=$AUTO
+UNIT
+    # After the nightly backup. The later times are for when somebody plays.
+    cat > "$UNITS/sare-qbox-update.timer" <<UNIT
+[Unit]
+Description=Nightly update of Qbox
+
+[Timer]
+OnCalendar=*-*-* 05,06,07:15
+
+[Install]
+WantedBy=timers.target
+UNIT
+    systemctl daemon-reload
+    systemctl enable --now sare-qbox-update.timer
+    echo "On, every night from 05:15. What it did: journalctl -u sare-qbox-update"
+fi
+
+cat <<DONE
+
+QBOX IS RUNNING.
+Players make a new character when they join. The panel and its accounts are the same.
+Back to the old scripts: sudo bash "$QBX/qbx_core/sare/install-vps.sh" --undo
+DONE
