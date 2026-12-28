@@ -63,7 +63,7 @@ You need SARE 0.78.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -134,7 +134,7 @@ Fines and hospital bills go to the job's account, which the boss sees with `/soc
 City Hall gives out the jobs. Z opens the action menu, L locks and unlocks your car, and I opens
 the HUD's settings. Home shows how many are playing. Mail that Qbox sends to a phone
 shows on the screen (`sare/mail.lua`), because no phone runs yet. The HUD shows hunger, thirst, voice, speed and fuel, and a compass with
-street names (`sare/streets.lua`) in a car. There are no seat belts yet. Players can choose other keys under Controls in the
+street names (`sare/streets.lua`) in a car. B fastens the seat belt: without it a crash throws you out of the car, and with it you cannot get out. Players can choose other keys under Controls in the
 menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and their prices are in `sare/vehicles.lua`.
 
 | Works | Does not work |

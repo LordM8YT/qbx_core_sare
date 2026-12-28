@@ -44,6 +44,7 @@ qbx_mechanicjob 791cdbf2aa58648915647e35483b74a97984423d
 qbx_medical     731cfad3f9b8b804ca029c877ca812036ee020b6
 qbx_ambulancejob c337edf321e45aa6861ba08a73503a839eaa8b9b
 qbx_police      efe8c5a52c8e8ebce1ab77d6ee2518c06d5c79d5
+qbx_seatbelt    c90bca42334a1825546a27c0386e8330437041a2
 qbx_scoreboard  15aea78702e19d4c390d40a46a647bdb7326b53e
 qbx_scrapyard   4fdd7e5cbcd375e82231a8a71b39492147e60d4d
 qbx_pawnshop    7fcc2ac0e80d465eb35fe9d1277731951d5b168e
