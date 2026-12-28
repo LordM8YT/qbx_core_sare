@@ -41,12 +41,14 @@ qbx_taxijob     15b8d86816efaba5461b6bdb9a241f92aae0d218
 qbx_busjob      c4ba2cb30ff868b9abdb781b111b228e826e0972
 qbx_towjob      091c916f2fb6540b45031f7e95a81f60eaac507e
 qbx_mechanicjob 791cdbf2aa58648915647e35483b74a97984423d
+qbx_medical     731cfad3f9b8b804ca029c877ca812036ee020b6
+qbx_ambulancejob c337edf321e45aa6861ba08a73503a839eaa8b9b
 qbx_hud         deed9dcdd46307506d11a2ca0c6f5ee37043b8b4
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 # ox_inventory needs qbx_vehicles, and the others need ox_inventory.
 NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" }' <<< "$RESOURCES")
-SARE=0.76.0   # the oldest SARE that runs all this
+SARE=0.77.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip
@@ -89,6 +91,8 @@ BLOCK = f"""{BEGIN} (written by qbx_core/sare/install-vps.sh, --undo removes it)
 set sare_db_file "db/qbox.db"
 set onesync_enableInfinity 1
 set sv_stateBagStrictMode false
+set sv_clientHealth true
+set sv_respawnTime 0
 setr inventory:framework qbx
 setr inventory:slots 50
 setr inventory:weight 85000
@@ -227,6 +231,13 @@ sed -i -E 's/@import url\([^)]*cdnfonts[^)]*\);//' "$hud/styles.css"
 sed -i 's|content: "MPH";|content: "KM/H";|' "$hud/styles.css"
 cat "$new/qbx_core/sare/hud.css" >> "$hud/styles.css"
 grep -q fontawesome-free "$hud/index.html" && grep -q KM/H "$hud/styles.css" || die "qbx_hud's page has changed"
+
+# The hospital: which way 0 looks differs in SARE, and the duty texts were swapped.
+ems=$new/qbx_ambulancejob/client
+sed -i '/heading = (heading > 180) and heading - 180 or heading + 180/d' "$ems/hospital.lua"
+sed -i "s/onduty and locale('text.onduty_button') or locale('text.offduty_button')/onduty and locale('text.offduty_button') or locale('text.onduty_button')/" "$ems/job.lua"
+! grep -q 'heading > 180' "$ems/hospital.lua" && grep -q "onduty and locale('text.offduty_button')" "$ems/job.lua" ||
+    die "qbx_ambulancejob has changed"
 
 step "Backup"
 # Take Qbox's database along in the nightly backup too.

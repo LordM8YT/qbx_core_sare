@@ -8,11 +8,12 @@ LGPL-3.0); Qbox is made by the [Qbox Project](https://github.com/Qbox-project).
 **Early version.** Tried in the game: making a character, jobs, money, items,
 `qbx_cityhall`, buying, test driving and financing a car, locking it, parking it,
 the impound lot, the boss menu, `ox_inventory` with shops, boots and glove boxes, and
-the garbage, trucker, taxi, bus, tow and mechanic jobs, and the HUD.
+the garbage, trucker, taxi, bus, tow, mechanic and ambulance jobs, injuries and the
+hospital, and the HUD. Not tried yet: a medic who helps another player.
 
 ## Install
 
-You need SARE 0.76.0 or newer, both the server and the game.
+You need SARE 0.77.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
@@ -32,6 +33,8 @@ You need SARE 0.76.0 or newer, both the server and the game.
    set sare_db_file "db/qbox.db"
    set onesync_enableInfinity 1
    set sv_stateBagStrictMode false
+   set sv_clientHealth true
+   set sv_respawnTime 0
    setr inventory:framework qbx
    setr inventory:weight 85000
    setr inventory:keys ["TAB", "K", "F1"]
@@ -60,7 +63,7 @@ You need SARE 0.76.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -111,6 +114,11 @@ the originals.
 | The kerb of Willow Street in front of it | Bus job: E for a bus, then drive from stop to stop. E at the same place ends the shift. SARE has no bus yet, so it is an SUV |
 | The workshop (Torque & Sons) | Mechanic job, which a boss or an admin gives (`/setjob 1 mechanic 4`): sign in at the office, get a truck in the yard, drive a worn car onto the lift in bay 1 and press E to repair it. Parts are sold at the workbench in bay 3 (the green marker), and the stash is there too |
 | The yard of the workshop | Tow job: walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
+| Meridian General, the reception | Check in with E when you are hurt, for $2000. Only while fewer than two medics are on duty |
+| Meridian General, the staff room | Ambulance job, which a boss or an admin gives (`/setjob 1 ambulance 4`): go on duty at the counter, take bandages and first aid from the lockers. The ambulance is under the canopy outside |
+
+If you run out of health you fall and bleed. Press G to call a medic, or wait and hold E to
+wake up in the hospital, without your things. Admins: `/revive 1`, `/kill 1` and `/aheal 1`.
 
 City Hall gives out the jobs. Z opens the action menu, L locks and unlocks your car, and I opens
 the HUD's settings. The HUD shows hunger, thirst, voice, speed and fuel, and a compass with
@@ -129,7 +137,7 @@ Also different:
 
 - The saved position belongs to the map. After you change the map, characters
   can wake up in the wrong place.
-- There is no armour.
+- A hit always lands on the chest: SARE does not know where a shot landed.
 
 ## Where things are
 
