@@ -32,6 +32,9 @@ qbx_vehicleshop b2e4a9ce808800385150a59501ffe46795975cf7
 qbx_management  74be24cffb8f83bbb626e752d9a937de85073887
 qbx_garbagejob  ffb8be8d211ce4d0737b16d038e003b3052f95f5
 qbx_truckerjob  6fc61c5ef7babae5648295287b4d026b89da6cb6
+qbx_taxijob     15b8d86816efaba5461b6bdb9a241f92aae0d218
+qbx_busjob      c4ba2cb30ff868b9abdb781b111b228e826e0972
+qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 NAMES=$(awk 'NF { print $1 }' <<< "$RESOURCES")
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip

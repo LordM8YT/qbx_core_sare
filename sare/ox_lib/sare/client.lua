@@ -225,6 +225,125 @@ define('setMenuOptions', function(id, options, index)
 end)
 define('getOpenMenu', function() return openContext and openContext:match('^menu:(.*)') end)
 
+-- The radial menu is a context menu here --------------------------------------
+
+---@type table<string, table>
+local radials = {}
+---@type table[] items of the first menu
+local radialItems = {}
+local openRadial
+local radialDisabled = false
+
+---@param id string? the first menu without one
+---@param back string[]? the menus on the way here; '' is the first
+local function showRadial(id, back)
+    back = back or {}
+    local radial = id and radials[id]
+    if id and not radial then error('No radial menu with such id found.') end
+    local options = {}
+    if #back > 0 then
+        options[1] = {
+            title = '← Back',
+            onSelect = function()
+                local to = table.remove(back)
+                showRadial(to ~= '' and to or nil, back)
+            end,
+        }
+    end
+    for i, item in ipairs(radial and radial.items or radialItems) do
+        options[#options + 1] = {
+            -- Labels have hard line breaks to fit in a slice
+            title = tostring(item.label):gsub('%s*\n%s*', ' '),
+            onSelect = function()
+                local onSelect, resource = item.onSelect, radial and radial.resource or item.resource
+                if item.menu then
+                    back[#back + 1] = id or ''
+                    showRadial(item.menu, back)
+                elseif item.keepOpen then
+                    showRadial(id, back)
+                else
+                    openRadial = nil
+                end
+                if type(onSelect) == 'string' then
+                    exports[resource][onSelect](0, id, i)
+                elseif onSelect then
+                    onSelect(id, i)
+                end
+            end,
+        }
+    end
+    openRadial = { id = id, back = back }
+    contexts['ox_lib:radial'] = {
+        id = 'ox_lib:radial',
+        title = radial and 'Menu' or 'Actions',
+        options = options,
+        onExit = function() openRadial = nil end,
+    }
+    showContext('ox_lib:radial')
+end
+
+local function hideRadial()
+    if not openRadial then return end
+    openRadial = nil
+    if openContext == 'ox_lib:radial' then lib.hideContext() end
+end
+
+---Show the menu again when what it shows changed.
+local function refreshRadial(id)
+    if openRadial and openRadial.id == id then showRadial(id, openRadial.back) end
+end
+
+define('registerRadial', function(radial)
+    radial.resource = GetInvokingResource()
+    radials[radial.id] = radial
+    refreshRadial(radial.id)
+end)
+define('getCurrentRadialId', function() return openRadial and openRadial.id end)
+define('hideRadial', hideRadial)
+define('addRadialItem', function(items)
+    if table.type(items) ~= 'array' then items = { items } end
+    for _, item in ipairs(items) do
+        item.resource = GetInvokingResource()
+        local place = #radialItems + 1
+        for i, other in ipairs(radialItems) do
+            if other.id == item.id then place = i end
+        end
+        radialItems[place] = item
+    end
+    refreshRadial(nil)
+end)
+define('removeRadialItem', function(id)
+    for i, item in ipairs(radialItems) do
+        if item.id == id then
+            table.remove(radialItems, i)
+            return refreshRadial(nil)
+        end
+    end
+end)
+define('clearRadialItems', function()
+    table.wipe(radialItems)
+    refreshRadial(nil)
+end)
+define('disableRadial', function(state)
+    radialDisabled = state
+    if state then hideRadial() end
+end)
+AddEventHandler('onClientResourceStop', function(resource)
+    for i = #radialItems, 1, -1 do
+        if radialItems[i].resource == resource then table.remove(radialItems, i) end
+    end
+end)
+lib.addKeybind({
+    name = 'ox_lib-radial',
+    description = 'Open the action menu',
+    defaultKey = 'Z',
+    onPressed = function()
+        if openRadial then return hideRadial() end
+        if radialDisabled or openContext or #radialItems == 0 or IsPauseMenuActive() then return end
+        showRadial()
+    end,
+})
+
 -- Dialogs --------------------------------------------------------------------
 
 local dialogOpen = false
