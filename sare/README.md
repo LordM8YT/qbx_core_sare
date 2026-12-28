@@ -81,6 +81,8 @@ the originals.
 | Harborlight Parking | Drive in and press E to park. Press E at the machine to take a car out |
 | Impound lot, at the workshop | Cars that were left outside, for a fee |
 | Police station, hospital, workshop, taxi depot | Boss menu, for the highest grade |
+| Courier office by the harbour | Garbage job: talk at the counter for a truck and a route |
+| The yard outside it | Trucker job: rent a pickup, load boxes behind it and deliver them; pick up the paycheck there |
 
 L locks and unlocks your car. Players can choose other keys under Controls in the
 menu. The cars and their prices are in `sare/vehicles.lua`.
