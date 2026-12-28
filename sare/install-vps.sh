@@ -43,6 +43,7 @@ qbx_towjob      091c916f2fb6540b45031f7e95a81f60eaac507e
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 NAMES=$(awk 'NF { print $1 }' <<< "$RESOURCES")
+SARE=0.73.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 
@@ -159,6 +160,10 @@ if [[ -n $undo ]]; then
     echo "THE OLD SCRIPTS ARE BACK. Qbox characters are kept in $DATA/db/qbox.db."
     exit 0
 fi
+
+has=$(grep -aoE 'SARE-Server/[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/server/sa-server" | head -n 1 | cut -d/ -f2 || true)
+[[ $(printf '%s\n' "$SARE" "${has:-0}" | sort -V | head -n 1) == "$SARE" ]] ||
+    die "this Qbox needs SARE $SARE, and the server has ${has:-an older one}. It looks for updates every half hour and takes them when nobody plays; run this again after that"
 
 step "Packages"
 export DEBIAN_FRONTEND=noninteractive
