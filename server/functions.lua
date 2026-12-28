@@ -390,6 +390,7 @@ exports('GetPermission', GetPermission)
 ---@return boolean
 function IsOptin(source)
     if not serverConfig.requireOptIn then return true end
+    if source == 0 then return true end -- SARE: the server console has no character to opt in with
     local license = GetPlayerIdentifierByType(source --[[@as string]], 'license2') or GetPlayerIdentifierByType(source --[[@as string]], 'license')
     if not license or not IsPlayerAceAllowed(source --[[@as string]], 'admin') then return false end
     local player = GetPlayer(source)

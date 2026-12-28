@@ -3,7 +3,7 @@ game 'gta5'
 
 name 'qbx_core'
 description 'The core resource for the Qbox Framework'
-repository 'https://github.com/Qbox-project/qbx_core'
+repository 'https://github.com/LordM8YT/qbx_core_sare'
 version '1.25.0'
 
 ox_lib 'locale'
@@ -16,19 +16,19 @@ shared_scripts {
 }
 
 client_scripts {
+    'sare/client-natives.lua',
     'client/main.lua',
     'client/groups.lua',
     'client/functions.lua',
     'client/loops.lua',
     'client/events.lua',
-    'client/character.lua',
-    'client/discord.lua',
-    'client/vehicle-persistence.lua',
+    'sare/character.lua',
     'bridge/qb/client/main.lua',
 }
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
+    'sare/natives.lua',
     'server/motd.lua',
     'server/main.lua',
     'server/groups.lua',
@@ -39,7 +39,9 @@ server_scripts {
     'server/loops.lua',
     'server/character.lua',
     'server/vehicle-persistence.lua',
-    'server/convert/inventory.lua',
+    'sare/inventory.lua',
+    'sare/idcard.lua',
+    'sare/spawn.lua',
     'bridge/qb/server/main.lua',
 }
 
@@ -71,5 +73,7 @@ dependencies {
 }
 
 provide 'qb-core'
+provide 'ox_inventory' -- sare/inventory.lua
+provide 'qbx_idcard' -- sare/idcard.lua
 lua54 'yes'
 use_experimental_fxv2_oal 'yes'
