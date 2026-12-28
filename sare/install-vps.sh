@@ -222,11 +222,11 @@ grep -q 2660.0 "$new/qbx_cityhall/config/shared.lua" && grep -q 2660.0 "$new/qbx
 
 # The HUD: icons from Font Awesome Free, no font from a site that SARE blocks, and km/h.
 hud=$new/qbx_hud/html
-sed -i 's|https://pro.fontawesome.com/releases/v5.13.0/css/all.css|https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css|' "$hud/index.html"
+sed -i 's|https://pro.fontawesome.com/releases/v5.13.0/css/all.css|https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css|' "$hud/index.html"
 sed -i -E 's/@import url\([^)]*cdnfonts[^)]*\);//' "$hud/styles.css"
 sed -i 's|content: "MPH";|content: "KM/H";|' "$hud/styles.css"
 cat "$new/qbx_core/sare/hud.css" >> "$hud/styles.css"
-grep -q cdnjs "$hud/index.html" && grep -q KM/H "$hud/styles.css" || die "qbx_hud's page has changed"
+grep -q fontawesome-free "$hud/index.html" && grep -q KM/H "$hud/styles.css" || die "qbx_hud's page has changed"
 
 step "Backup"
 # Take Qbox's database along in the nightly backup too.
