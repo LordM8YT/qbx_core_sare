@@ -23,6 +23,7 @@ client_scripts {
     'client/loops.lua',
     'client/events.lua',
     'sare/character.lua',
+    'sare/emotes.lua',
     'bridge/qb/client/main.lua',
 }
 
@@ -67,7 +68,7 @@ files {
 
 dependencies {
     '/server:10731',
-    '/sare:0.74',
+    '/sare:0.75',
     '/onesync',
     'ox_lib',
     'oxmysql',
@@ -75,5 +76,6 @@ dependencies {
 
 provide 'qb-core'
 provide 'qbx_idcard' -- sare/idcard.lua
+provide 'scully_emotemenu' -- sare/emotes.lua
 lua54 'yes'
 use_experimental_fxv2_oal 'yes'
