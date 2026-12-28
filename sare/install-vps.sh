@@ -3,6 +3,8 @@
 # Box / SARE RP to Qbox, on the same map (Port Meridian).
 #
 #   sudo bash install-vps.sh          Qbox (also run this again to update it)
+#   sudo bash install-vps.sh --clean  the same, and removes SARE Box, SARE RP and
+#                                     the examples (a copy stays on the machine)
 #   sudo bash install-vps.sh --undo   back to the scripts from before
 #
 # The admin panel, its accounts, in-game staff, bans, reports, the server's name
@@ -15,6 +17,7 @@ umask 022
 ROOT=${SARE_ROOT:-/opt/sare}
 DATA=$ROOT/server-data
 CFG=$DATA/server.cfg
+OLD=/var/backups/sare/before-qbox.tar.gz   # what --clean removed, for --undo
 QBX="$DATA/resources/[local]/[qbx]"   # [local] is kept when SARE's scripts are updated
 FORK=https://github.com/LordM8YT/qbx_core_sare
 FORK_REF=${QBX_REF:-main}
@@ -27,9 +30,11 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 step() { echo; echo "== $*"; }
 
 undo=
+clean=
 case ${1:-} in
     "") ;;
     --undo) undo=1 ;;
+    --clean) clean=1 ;;
     *) die "unknown option $1" ;;
 esac
 [[ $EUID -eq 0 ]] || die "run this with sudo"
@@ -105,8 +110,10 @@ start() {
 
 if [[ -n $undo ]]; then
     systemctl stop sare
+    [[ ! -f $OLD ]] || tar -xzf "$OLD" -C "$DATA" --skip-old-files
     write_cfg off
     start off || { journalctl -u sare -n 40 --no-pager >&2; die "the server did not start"; }
+    [[ ! -f $OLD ]] || mv "$OLD" "${OLD%.tar.gz}-$(date +%F-%H%M%S).tar.gz"
     echo
     echo "THE OLD SCRIPTS ARE BACK. Qbox characters are kept in $DATA/db/qbox.db."
     exit 0
@@ -160,6 +167,30 @@ if ! start on; then
     write_cfg off
     systemctl start sare
     die "Qbox did not start. The old scripts are running again; the log is above"
+fi
+
+if [[ -n $clean ]]; then
+    step "Clean up"
+    # What Qbox does not use: everything but the managers, chat, moderation and
+    # oxmysql, the map's spawn points, and your own scripts in [local].
+    cd "$DATA"
+    unused=()
+    for item in resources/\[sarebox\] resources/\[examples\] resources/\[gamemodes\] resources/\[sare-rp\]/* db/sare.db*; do
+        [[ ! -e $item || $item == */sare-rp-map ]] || unused+=("$item")
+    done
+    if [[ ${#unused[@]} -gt 0 ]]; then
+        # The first copy has everything; do not replace it when run again.
+        copy=$OLD
+        [[ ! -e $OLD ]] || copy=${OLD%.tar.gz}-$(date +%F-%H%M%S).tar.gz
+        mkdir -p "$(dirname "$copy")"
+        (umask 077 && tar -czf "$copy" -- "${unused[@]}")
+        tar -tzf "$copy" >/dev/null
+        systemctl stop sare
+        rm -rf -- "${unused[@]}"
+        start on || { cat "$work/log" >&2; die "the server did not start; the removed files are in $copy"; }
+        printf 'Removed: %s\n' "${unused[@]}"
+        echo "A copy is in $copy"
+    fi
 fi
 
 cat <<DONE

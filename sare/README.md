@@ -45,7 +45,8 @@ You need SARE 0.65.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `qbx_cityhall` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
-Characters do not move over, and the old ones are kept for `--undo`.
+Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
+to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
 
 `oxmysql` comes with SARE. Do not install the original, or `ox_inventory`,
 `qbx_idcard` or `qb-core`: this resource answers to those last three names.
