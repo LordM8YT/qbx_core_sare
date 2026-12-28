@@ -42,7 +42,9 @@ server_scripts {
     'server/character.lua',
     'server/vehicle-persistence.lua',
     'sare/idcard.lua',
+    'sare/jail.lua',
     'sare/mail.lua',
+    'sare/society.lua',
     'sare/spawn.lua',
     'sare/vehicles-server.lua',
     'bridge/qb/server/main.lua',
@@ -70,7 +72,7 @@ files {
 
 dependencies {
     '/server:10731',
-    '/sare:0.77',
+    '/sare:0.78',
     '/onesync',
     'ox_lib',
     'oxmysql',
@@ -78,6 +80,8 @@ dependencies {
 
 provide 'qb-core'
 provide 'qbx_idcard' -- sare/idcard.lua
+provide 'qbx_prison' -- sare/jail.lua
+provide 'Renewed-Banking' -- sare/society.lua
 provide 'scully_emotemenu' -- sare/emotes.lua
 lua54 'yes'
 use_experimental_fxv2_oal 'yes'

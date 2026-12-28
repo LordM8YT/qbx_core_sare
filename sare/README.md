@@ -8,12 +8,12 @@ LGPL-3.0); Qbox is made by the [Qbox Project](https://github.com/Qbox-project).
 **Early version.** Tried in the game: making a character, jobs, money, items,
 `qbx_cityhall`, buying, test driving and financing a car, locking it, parking it,
 the impound lot, the boss menu, `ox_inventory` with shops, boots and glove boxes, and
-the garbage, trucker, taxi, bus, tow, mechanic and ambulance jobs, injuries and the
+the garbage, trucker, taxi, bus, tow, mechanic, ambulance and police jobs, jail, injuries and the
 hospital, the scrap yard, the pawn shop, the recycling job, the scoreboard and the HUD. Not tried yet: a medic who helps another player.
 
 ## Install
 
-You need SARE 0.77.0 or newer, both the server and the game.
+You need SARE 0.78.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
@@ -63,7 +63,7 @@ You need SARE 0.77.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -116,12 +116,20 @@ the originals.
 | The yard of the workshop | Tow job: walk to the marker for a truck, for a deposit. Press Z, then Job and Toggle NPC, and drive to the blip. Back up to the car and choose Tow Vehicle; do it again in the yard to put it down. Stand by the counter inside for the pay, and drive the truck to the marker to get the deposit back |
 | Meridian General, the reception | Check in with E when you are hurt, for $2000. Only while fewer than two medics are on duty |
 | Meridian General, the staff room | Ambulance job, which a boss or an admin gives (`/setjob 1 ambulance 4`): go on duty at the counter, take bandages and first aid from the lockers. The ambulance is under the canopy outside |
+| Meridian Police, the reception | Go on duty with E. The police job comes from a boss or an admin (`/setjob 1 police 4`). Equipment is in the armoury, evidence lockers in the offices, cars in the lane behind the gate, and impounded cars in the yard. Handcuffs are an item; Z, then Job, has the rest: escort, put in the car, jail. `/fine` writes a fine, `/cam 1` and `/cam 2` show the cameras |
 | Hall 9 at the port, the small door | Recycling job, open to everyone: clock in, fetch the package below the yellow marker and hand it in for materials |
 | Big Lou Scrap, east of town | E at the office hut for the list of cars they take. Drive one below the crane and press E for its materials. Not cars that a player owns |
 | Pawn & Loan on Harbor Avenue, the yellow shop | Sell jewellery and electronics, or have it melted to gold bars |
 
 If you run out of health you fall and bleed. Press G to call a medic, or wait and hold E to
 wake up in the hospital, without your things. Admins: `/revive 1`, `/kill 1` and `/aheal 1`.
+
+A sentence is in minutes and is served in the cells of the police station. It only runs while
+the player is on the server, and at the end they stand outside the door. `/unjail 2` lets
+somebody out before that (`sare/jail.lua`).
+
+Fines and hospital bills go to the job's account, which the boss sees with `/society`
+(`sare/society.lua`). There is no bank screen yet.
 
 City Hall gives out the jobs. Z opens the action menu, L locks and unlocks your car, and I opens
 the HUD's settings. Home shows how many are playing. Mail that Qbox sends to a phone
@@ -131,17 +139,20 @@ menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and 
 
 | Works | Does not work |
 | --- | --- |
-| `exports.qbx_core`, `QBCore` through `qb-core`, player data, groups | Phones: their web pages show, but the scripts need more functions |
+| `exports.qbx_core`, `exports['qb-core']:GetCoreObject()` for scripts made for QBCore, player data, groups | Phones: their web pages show, but the scripts need more functions |
 | `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, the radial menu (as a list), input dialogs, progress bars | Icons, colours and positions in those menus |
 | `ox_inventory`, with all its exports: items, shops, stashes, drops, boots and glove boxes | Weapons as items |
 | `MySQL.query`, `insert`, `update`, `prepare`, `transaction` | SQL that SQLite does not have; see SARE's `docs/database.md` |
-| `IsControlJustPressed(0, 38)`, blips | `ox_target`, props made by a client script, GTA V animations and scenarios |
+| `IsControlJustPressed(0, 38)`, blips, server objects with the name of one of the map's props (`road_cone`) | `ox_target`, props made by a client script, GTA V animations and scenarios |
 
 Also different:
 
 - The saved position belongs to the map. After you change the map, characters
   can wake up in the wrong place.
 - A hit always lands on the chest: SARE does not know where a shot landed.
+
+- `qbx_police`: spike strips and helicopters are off, because SARE's tyres cannot burst and it has
+  no aircraft. The cone and the barrier are the map's own.
 
 ## Where things are
 
@@ -151,6 +162,8 @@ Also different:
 | `sare/character.lua` | Character menu, in place of `client/character.lua` |
 | `sare/spawn.lua` | Puts a character back where it was |
 | `sare/mail.lua` | Shows mail to the phone on the screen |
+| `sare/jail.lua` | The jail behind `exports.qbx_prison` |
+| `sare/society.lua` | The accounts of jobs behind `exports['Renewed-Banking']` |
 | `sare/idcard.lua` | Cards behind `exports.qbx_idcard` |
 | `sare/install-vps.sh` | Changes a rented SARE server to Qbox and back |
 | `sare/ox_lib/` | Files to copy over ox_lib |

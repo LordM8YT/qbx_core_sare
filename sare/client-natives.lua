@@ -35,3 +35,6 @@ local standIns = {
 for name, fn in pairs(standIns) do
     if not _G[name] then _G[name] = fn end
 end
+
+-- The hospital sends prisoners back to jail with this (see sare/jail.lua).
+AddEventHandler('prison:client:Enter', function() TriggerServerEvent('qbx_core:server:sareJail') end)

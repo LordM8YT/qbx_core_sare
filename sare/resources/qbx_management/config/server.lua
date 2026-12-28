@@ -15,7 +15,7 @@ return {
 
     ---@type table<GroupName, ZoneInfo|ZoneInfo[]>
     menus = {
-        police = office(vec3(2474.0, -1798.2, 6.31)),
+        police = office(vec3(2480.5, -1809.8, 6.31)),
         ambulance = office(vec3(2642.0, -1410.6, 12.91)),
         mechanic = office(vec3(3077.8, -1794.5, 6.31)),
         taxi = office(vec3(2499.8, -2040.9, 6.23)),
