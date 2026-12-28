@@ -172,7 +172,7 @@ fi
 
 has=$(grep -aoE 'SARE-Server/[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/server/sa-server" | head -n 1 | cut -d/ -f2 || true)
 [[ $(printf '%s\n' "$SARE" "${has:-0}" | sort -V | head -n 1) == "$SARE" ]] ||
-    die "this Qbox needs SARE $SARE, and the server has ${has:-an older one}. The server updates itself when nobody plays; run this again after that"
+    die "this Qbox needs SARE $SARE, and the server has ${has:-an older one}. It looks for updates every half hour and takes them when nobody plays; run this again after that"
 
 step "Packages"
 export DEBIAN_FRONTEND=noninteractive
