@@ -42,6 +42,7 @@ server_scripts {
     'server/character.lua',
     'server/vehicle-persistence.lua',
     'sare/idcard.lua',
+    'sare/mail.lua',
     'sare/spawn.lua',
     'sare/vehicles-server.lua',
     'bridge/qb/server/main.lua',
@@ -69,7 +70,7 @@ files {
 
 dependencies {
     '/server:10731',
-    '/sare:0.76',
+    '/sare:0.77',
     '/onesync',
     'ox_lib',
     'oxmysql',
