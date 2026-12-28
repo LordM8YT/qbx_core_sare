@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# Changes a SARE server made with SARE's tools/server/install-vps.sh from SARE
+# Box / SARE RP to Qbox, on the same map (Port Meridian).
+#
+#   sudo bash install-vps.sh          Qbox (also run this again to update it)
+#   sudo bash install-vps.sh --undo   back to the scripts from before
+#
+# The admin panel, its accounts, in-game staff, bans, reports, the server's name
+# and its address stay as they are. Characters do not move over: Qbox has a
+# database of its own (db/qbox.db). The old one is kept, so --undo brings
+# everybody's character back.
+set -euo pipefail
+umask 022
+
+ROOT=${SARE_ROOT:-/opt/sare}
+DATA=$ROOT/server-data
+CFG=$DATA/server.cfg
+QBX="$DATA/resources/[local]/[qbx]"   # [local] is kept when SARE's scripts are updated
+FORK=https://github.com/LordM8YT/qbx_core_sare
+FORK_REF=${QBX_REF:-main}
+CITYHALL=https://github.com/Qbox-project/qbx_cityhall
+CITYHALL_REF=069a5533d2cb34bd06cd0443186386da74e308d5
+OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
+OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+step() { echo; echo "== $*"; }
+
+undo=
+case ${1:-} in
+    "") ;;
+    --undo) undo=1 ;;
+    *) die "unknown option $1" ;;
+esac
+[[ $EUID -eq 0 ]] || die "run this with sudo"
+[[ -f $CFG ]] || die "there is no SARE server in $ROOT"
+[[ -n $undo || -x $ROOT/server/sa-server ]] || die "there is no SARE server program in $ROOT"
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# Writes server.cfg with Qbox on or off. Turning it off gives back exactly the
+# lines that were there, with changes made to other lines since then.
+write_cfg() {
+    python3 -I - "$CFG" "$1" > "$work/server.cfg" <<'PY'
+import re, sys
+path, mode = sys.argv[1:]
+BEGIN, END, OFF = "# >>> qbox", "# <<< qbox", "#qbox-off# "
+BLOCK = f"""{BEGIN} (written by qbx_core/sare/install-vps.sh, --undo removes it)
+set sare_db_file "db/qbox.db"
+set onesync_enableInfinity 1
+set inventory:framework qbx
+set qbx:acknowledge true
+add_ace group.admin admin allow
+ensure sare-rp-map
+ensure oxmysql
+ensure ox_lib
+ensure qbx_core
+ensure qbx_cityhall
+{END}
+"""
+# SARE Box, SARE RP, their add-ons and other game modes do not run beside Qbox.
+OTHERS = re.compile(r"\s*(ensure|start)\s+[\"']?(\[?sare[-_]?box\S*|\[?sare[-_]rp\S*|sare_\S+|basic-gamemode|oxmysql)", re.I)
+out, inside = [], False
+for line in open(path, encoding="utf-8").read().splitlines(keepends=True):
+    if line.startswith(BEGIN): inside = True
+    if not inside: out.append(line.removeprefix(OFF))
+    if line.startswith(END): inside = False
+if inside: sys.exit("server.cfg has a Qbox block without an end")
+if mode == "on":
+    at = [i for i, line in enumerate(out) if OTHERS.match(line)]
+    if not at:
+        at = [i + 1 for i, line in enumerate(out) if re.match(r"\s*ensure\s", line)][-1:]
+    if not at: sys.exit("server.cfg has no ensure lines")
+    out = [OFF + line if OTHERS.match(line) else line for line in out]
+    out.insert(at[0], BLOCK)
+sys.stdout.write("".join(out))
+PY
+    # Same owner and rights as before: it can hold passwords.
+    cat "$work/server.cfg" > "$CFG"
+}
+
+# Did all of Qbox start, without errors in its files?
+started() {
+    local name
+    for name in ox_lib qbx_core qbx_cityhall; do
+        grep -qx "Started resource $name" "$work/log" || return 1
+    done
+}
+
+# Starts the server and waits until it takes players.
+start() {
+    local since=$EPOCHSECONDS
+    systemctl start sare || return 1
+    for _ in $(seq 60); do
+        journalctl -u sare --since "@$since" --no-pager -o cat > "$work/log" 2>/dev/null || true
+        if ss -Hltn 'sport = :7777' | grep -q . && { [[ $1 == off ]] || started; }; then
+            sleep 3
+            systemctl is-active --quiet sare && return 0
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+if [[ -n $undo ]]; then
+    systemctl stop sare
+    write_cfg off
+    start off || { journalctl -u sare -n 40 --no-pager >&2; die "the server did not start"; }
+    echo
+    echo "THE OLD SCRIPTS ARE BACK. Qbox characters are kept in $DATA/db/qbox.db."
+    exit 0
+fi
+
+step "Packages"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q
+apt-get install -yq git curl unzip python3 iproute2
+
+# get <repository> <commit or branch> <folder>
+get() {
+    git init -q "$3"
+    git -C "$3" fetch -q --depth 1 "$1" "$2" || die "could not download $1"
+    git -C "$3" checkout -q FETCH_HEAD
+    rm -rf "$3/.git"
+}
+
+step "Qbox"
+new=$work/qbx
+mkdir "$new"
+get "$FORK" "$FORK_REF" "$new/qbx_core"
+curl -fsSL --retry 3 -o "$work/ox_lib.zip" "$OX_LIB" || die "could not download ox_lib"
+echo "$OX_LIB_SUM  $work/ox_lib.zip" | sha256sum --check --quiet || die "ox_lib does not match its checksum"
+unzip -q "$work/ox_lib.zip" -d "$new"
+cp -a "$new/qbx_core/sare/ox_lib/." "$new/ox_lib/"
+get "$CITYHALL" "$CITYHALL_REF" "$new/qbx_cityhall"
+# The city hall in Port Meridian, in place of the one in Los Santos.
+sed -i 's/vec3(-265.0, -963.6, 31.2)/vec3(2660.0, -1541.1, 10.34)/' "$new/qbx_cityhall/config/shared.lua"
+sed -i 's/vec4(-262.79, -964.18, 30.22, 181.71)/vec4(2660.0, -1541.1, 10.34, 0.0)/' "$new/qbx_cityhall/config/client.lua"
+grep -q 2660.0 "$new/qbx_cityhall/config/shared.lua" && grep -q 2660.0 "$new/qbx_cityhall/config/client.lua" ||
+    die "qbx_cityhall's config has changed"
+
+step "Backup"
+# Take Qbox's database along in the nightly backup too.
+if [[ -f /usr/local/sbin/sare-backup ]] && ! grep -q qbox.db /usr/local/sbin/sare-backup; then
+    sed -i "s|^\[\[ ! -f db/sare.db \]\].*|&\n[[ ! -f db/qbox.db ]] \|\| sqlite3 db/qbox.db \".backup '\$out/db/qbox.db'\"|" /usr/local/sbin/sare-backup
+fi
+[[ ! -x /usr/local/sbin/sare-backup ]] || /usr/local/sbin/sare-backup
+
+step "Change over"
+systemctl stop sare
+mkdir -p "$(dirname "$QBX")"
+rm -rf "$QBX"
+mv "$new" "$QBX"
+chown -R --reference="$DATA/resources" "$DATA/resources/[local]"
+write_cfg on
+if ! start on; then
+    cat "$work/log" >&2
+    systemctl stop sare || true
+    write_cfg off
+    systemctl start sare
+    die "Qbox did not start. The old scripts are running again; the log is above"
+fi
+
+cat <<DONE
+
+QBOX IS RUNNING.
+Players make a new character when they join. The panel and its accounts are the same.
+Back to the old scripts: sudo bash "$QBX/qbx_core/sare/install-vps.sh" --undo
+DONE

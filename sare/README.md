@@ -40,12 +40,20 @@ You need SARE 0.65.0 or newer, both the server and the game.
    `players`. The tables are made at the first start.
 5. Start the server and join. The character menu opens by itself.
 
+### A server made with SARE's `install-vps.sh`
+
+`sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
+Port Meridian, with `qbx_cityhall` too. It keeps the admin panel, its accounts,
+staff, bans and the server's name, and `--undo` brings the old scripts back.
+Characters do not move over, and the old ones are kept for `--undo`.
+
 `oxmysql` comes with SARE. Do not install the original, or `ox_inventory`,
 `qbx_idcard` or `qb-core`: this resource answers to those last three names.
 
 ## Try it
 
-In the game: `/inventory`, `/use water`. In the server console, with the
+In the game: `/inventory`, `/use water`, `/me waves`. Admins: `/optin` first, then
+`/car taxi` and `/dv`. The cars are the map's own, such as `sedan` and `police`. In the server console, with the
 player's server ID:
 
 ```
@@ -88,5 +96,6 @@ Also different:
 | `sare/spawn.lua` | Puts a character back where it was |
 | `sare/inventory.lua`, `data/items.lua` | A small inventory behind `exports.ox_inventory` |
 | `sare/idcard.lua` | Cards behind `exports.qbx_idcard` |
+| `sare/install-vps.sh` | Changes a rented SARE server to Qbox and back |
 | `sare/ox_lib/` | Files to copy over ox_lib |
 | `migrations/001_qbx_core.sql` | The tables, for SQLite |

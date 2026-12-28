@@ -103,10 +103,11 @@ return {
     },
 
     giveVehicleKeys = function(src, plate, vehicle)
-        return exports.qbx_vehiclekeys:GiveKeys(src, vehicle)
+        return GetResourceState('qbx_vehiclekeys') ~= 'started' or exports.qbx_vehiclekeys:GiveKeys(src, vehicle)
     end,
 
     setVehicleLock = function(vehicle, state)
+        if GetResourceState('qbx_vehiclekeys') ~= 'started' then return end
         exports.qbx_vehiclekeys:SetLockState(vehicle, state)
     end,
 

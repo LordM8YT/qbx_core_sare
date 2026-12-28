@@ -11,7 +11,15 @@ local standIns = {
     -- SARE has no armour. PlayerData.metadata.armor is still stored.
     SetPedArmour = nothing,
     GetPedArmour = function() return 0 end,
-    GetVehicleNumberPlateText = function(vehicle) return Entity(vehicle).state.plate or '' end,
+    joaat = GetHashKey,
+    -- The game gives a car its plate in FiveM. Here it gets one when first asked for.
+    GetVehicleNumberPlateText = function(vehicle)
+        local state = Entity(vehicle).state
+        if not state.plate then
+            state:set('plate', ('SARE%04d'):format(math.random(0, 9999)), true)
+        end
+        return state.plate
+    end,
     -- The driver has a server vehicle's controls, otherwise the server has them.
     NetworkGetEntityOwner = function(entity)
         if DoesPlayerExist(entity) then return entity end

@@ -21,6 +21,10 @@ local standIns = {
     SetCanAttackFriendly = nothing,
     NetworkSetFriendlyFireOption = nothing,
     NetworkEndTutorialSession = nothing,
+    GetPlayerFromStateBagName = function(bagName)
+        local serverId = tonumber(bagName:match('^player:(%d+)$'))
+        return serverId and GetPlayerFromServerId(serverId) or 0
+    end,
     NetworkIsInTutorialSession = function() return false end,
 }
 
