@@ -51,6 +51,12 @@ staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
 
+With `--auto` the server updates Qbox by itself: every night from 05:15 it takes the
+newest version of this repository's `main` branch, if nobody is playing. If the new
+version does not start, the one from before runs on. Changes you make inside `[qbx]` are
+replaced at an update, so keep your own scripts next to it in `[local]`. `--no-auto`
+turns it off.
+
 `oxmysql` comes with SARE. Do not install the original, or `ox_inventory`,
 `qbx_idcard` or `qb-core`: this resource answers to those last three names.
 
