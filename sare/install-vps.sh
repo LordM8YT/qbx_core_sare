@@ -40,11 +40,12 @@ qbx_truckerjob  6fc61c5ef7babae5648295287b4d026b89da6cb6
 qbx_taxijob     15b8d86816efaba5461b6bdb9a241f92aae0d218
 qbx_busjob      c4ba2cb30ff868b9abdb781b111b228e826e0972
 qbx_towjob      091c916f2fb6540b45031f7e95a81f60eaac507e
+qbx_mechanicjob 791cdbf2aa58648915647e35483b74a97984423d
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 # ox_inventory needs qbx_vehicles, and the others need ox_inventory.
 NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" }' <<< "$RESOURCES")
-SARE=0.74.0   # the oldest SARE that runs all this
+SARE=0.75.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip

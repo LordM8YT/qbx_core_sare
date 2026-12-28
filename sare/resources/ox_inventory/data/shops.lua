@@ -33,6 +33,23 @@ return {
         },
     },
 
+    MechanicParts = {
+        name = 'Workshop Supplies',
+        groups = { mechanic = 0 },
+        inventory = {
+            { name = 'metalscrap', price = 10 },
+            { name = 'plastic', price = 10 },
+            { name = 'steel', price = 15 },
+            { name = 'aluminum', price = 15 },
+            { name = 'copper', price = 20 },
+            { name = 'iron', price = 15 },
+            { name = 'advancedrepairkit', price = 500 },
+        },
+        locations = {
+            vec3(3082.50, -1779.60, 6.31), -- the workbench in bay 3
+        },
+    },
+
     Medicine = {
         name = 'Medicine Cabinet',
         groups = { ambulance = 0 },
