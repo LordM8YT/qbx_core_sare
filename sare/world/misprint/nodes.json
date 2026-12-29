@@ -1,0 +1,455 @@
+[
+ {
+  "name": "Misprint",
+  "asset": "self:misprint/outside.glb"
+ },
+ {
+  "name": "Misprint door_1",
+  "asset": "self:misprint/door_1.glb",
+  "position": [
+   -0.99,
+   -0.58,
+   0.02
+  ],
+  "turn": 0,
+  "visible": true
+ },
+ {
+  "name": "Misprint door_1 open",
+  "asset": "self:misprint/door_1.glb",
+  "position": [
+   -0.99,
+   -0.58,
+   0.02
+  ],
+  "turn": 98,
+  "visible": false
+ },
+ {
+  "name": "Misprint door_2",
+  "asset": "self:misprint/door_2.glb",
+  "position": [
+   0.99,
+   -0.58,
+   0.02
+  ],
+  "turn": 0,
+  "visible": true
+ },
+ {
+  "name": "Misprint door_2 open",
+  "asset": "self:misprint/door_2.glb",
+  "position": [
+   0.99,
+   -0.58,
+   0.02
+  ],
+  "turn": -98,
+  "visible": false
+ },
+ {
+  "name": "Misprint door_3",
+  "asset": "self:misprint/door_3.glb",
+  "position": [
+   -3.54,
+   8.405,
+   0.0
+  ],
+  "turn": 0,
+  "visible": true,
+  "scriptable": true
+ },
+ {
+  "name": "Misprint door_3 open",
+  "asset": "self:misprint/door_3.glb",
+  "position": [
+   -3.54,
+   8.405,
+   0.0
+  ],
+  "turn": 112,
+  "visible": false,
+  "scriptable": true
+ },
+ {
+  "name": "Misprint door_4",
+  "asset": "self:misprint/door_4.glb",
+  "position": [
+   -9.38,
+   -0.6,
+   0.44
+  ],
+  "turn": 0,
+  "visible": true,
+  "scriptable": true
+ },
+ {
+  "name": "Misprint door_4 open",
+  "asset": "self:misprint/door_4.glb",
+  "position": [
+   -9.38,
+   -0.6,
+   0.44
+  ],
+  "turn": 92,
+  "visible": false,
+  "scriptable": true
+ },
+ {
+  "name": "Misprint lamp_Sign",
+  "position": [
+   -1.25,
+   -1.55,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.55,
+    0.3816,
+    0.2388
+   ],
+   "size": 0.22,
+   "radius": 5.5,
+   "offset": [
+    0,
+    0,
+    4.81
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Sign.001",
+  "position": [
+   2.75,
+   -1.55,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.55,
+    0.3816,
+    0.2388
+   ],
+   "size": 0.22,
+   "radius": 5.5,
+   "offset": [
+    0,
+    0,
+    4.81
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Alley lamp",
+  "position": [
+   -8.72,
+   -1.22,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.8,
+    0.4168,
+    0.1423
+   ],
+   "size": 0.22,
+   "radius": 4.5,
+   "offset": [
+    0,
+    0,
+    4.0
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Shop lamp 1",
+  "position": [
+   -1.9,
+   1.5,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.62,
+    0.5454,
+    0.4257
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.27
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Shop lamp 2",
+  "position": [
+   1.6,
+   1.5,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.62,
+    0.5454,
+    0.4257
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.27
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Shop lamp 3",
+  "position": [
+   -1.9,
+   4.3,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.62,
+    0.5454,
+    0.4257
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.27
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Shop lamp 4",
+  "position": [
+   1.4,
+   4.3,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.62,
+    0.5454,
+    0.4257
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.27
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Shop lamp 5",
+  "position": [
+   1.9,
+   7.6,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.62,
+    0.5454,
+    0.4257
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.27
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Shop lamp 6",
+  "position": [
+   -1.6,
+   8.9,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.62,
+    0.5454,
+    0.4257
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.27
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Shop lamp 7",
+  "position": [
+   2.6,
+   9.9,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.62,
+    0.5454,
+    0.4257
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.27
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Back lamp 1",
+  "position": [
+   -9.95,
+   2.6,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.4799,
+    0.589,
+    0.4661
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.02
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Back lamp 2",
+  "position": [
+   -6.3,
+   2.6,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.4799,
+    0.589,
+    0.4661
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.02
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_Back lamp 3",
+  "position": [
+   -8.0,
+   8.1,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.589,
+    0.5132,
+    0.3715
+   ],
+   "size": 0.22,
+   "radius": 4.6,
+   "offset": [
+    0,
+    0,
+    3.02
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint lamp_UV",
+  "position": [
+   -9.05,
+   8.95,
+   0.0
+  ],
+  "light": {
+   "color": [
+    0.1752,
+    0.0668,
+    0.9
+   ],
+   "size": 0.22,
+   "radius": 2.6,
+   "offset": [
+    0,
+    0,
+    1.45
+   ],
+   "always": true
+  }
+ },
+ {
+  "name": "Misprint front doors",
+  "position": [
+   0,
+   -0.6,
+   0.1
+  ],
+  "gameplay": {
+   "kind": "interact",
+   "size": [
+    2.4,
+    2.8,
+    2.6
+   ],
+   "prompt": "Open / close the door",
+   "actions": [
+    {
+     "do": "toggle",
+     "node": "Misprint door_1"
+    },
+    {
+     "do": "toggle",
+     "node": "Misprint door_1 open"
+    },
+    {
+     "do": "toggle",
+     "node": "Misprint door_2"
+    },
+    {
+     "do": "toggle",
+     "node": "Misprint door_2 open"
+    }
+   ]
+  }
+ }
+]
