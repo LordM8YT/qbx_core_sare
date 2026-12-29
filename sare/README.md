@@ -126,8 +126,8 @@ the originals.
 | The used car lot at Hollow Creek Airfield | Drive your own car to the marker and press E to put it up for sale, or sell it to the lot at once. Other players see it standing there: walk up to it and press E to buy it. The seller gets the money less a fee, also when offline |
 | Anywhere, in a car | Street races: put a mark on the map (M, right click) more than 500 m away, then `/createrace 50`. Others drive up and press H to join for the same stake, and `/startrace` counts down. The first at the mark takes the pot. `/stoprace` calls it off, `/quitrace` leaves it |
 | Pawn & Loan on Harbor Avenue, the yellow shop | Sell jewellery and electronics, or have it melted to gold bars |
-| Misprint, the print shop at Harbor Avenue and Commerce Avenue | Print shop job, open to everyone: E behind the counter takes an order, and the yellow arrow shows the next machine. $70 to $135 in cash, and a tip for work without mistakes |
-| Behind the bookshelf in Misprint | Money printing. The shelf opens for those who have finished ten orders, and for police on duty. Order paper and ink on the computer, fetch the crate, load the press, wash the sheets, cut them and find a buyer. Somebody may call the police. Prices, chances and the number of police that must be on duty are in `sare/resources/misprint/config/shared.lua` |
+| Misprint, the print shop at Harbor Avenue and Commerce Avenue | Print shop job, open to everyone: E behind the counter shows the orders, and the yellow arrow shows the next machine. Each step is work on the screen: find the paper, set the copier, line up the colours, cut along the line, tie the parcel. Some customers want a poster drawn too. $75 to $250 in cash, a tip for work without mistakes, and more pay after 10 and 40 orders. Under Your posters at the counter you draw your own, print copies for $12 each, and hang them on any wall (use the item) or show them to people |
+| Behind the bookshelf in Misprint | Money printing. The shelf opens for those who have finished ten orders, and for police on duty. Order paper and ink on Dave's computer and break the crate open quietly. At the press: mix the green, line up the plates, and keep the machine running. Then wash the sheets, hang them on the line for 45 seconds, cut them, and sort out the bad notes under the lamp. Better work gives better notes: they pay more, and the police hear of them less often. Bargain with the buyer. Prices, chances and the number of police that must be on duty are in `sare/resources/misprint/config/shared.lua` |
 
 If you run out of health you fall and bleed. Press G to call a medic, or wait and hold E to
 wake up in the hospital, without your things. Admins: `/revive 1`, `/kill 1` and `/aheal 1`.
@@ -193,7 +193,7 @@ Also different:
 | `sare/spawn.lua` | Puts a character back where it was |
 | `sare/patches/sky_phone.py` | What the phone does differently here: settings, names, the map and passwords |
 | `sare/resources/sky_phone/source/server/sare.lua` | `/bill`, and the jobs' mails as messages |
-| `sare/resources/misprint/` | The print shop job and the money printing |
+| `sare/resources/misprint/` | The print shop job, players' posters and the money printing, with its own web page |
 | `sare/world/` | The print shop's building, `place.py` that puts it in Port Meridian or takes it out, and its items |
 | `sare/jail.lua` | The jail behind `exports.qbx_prison` |
 | `sare/weather.lua` | The weather and the clock, for admins |
