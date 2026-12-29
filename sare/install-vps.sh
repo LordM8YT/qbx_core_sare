@@ -63,7 +63,7 @@ qbx_hud         deed9dcdd46307506d11a2ca0c6f5ee37043b8b4
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 # ox_inventory needs qbx_vehicles, and the others need ox_inventory.
-NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" }' <<< "$RESOURCES")
+NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" } END { print "qb-phone" }' <<< "$RESOURCES")
 SARE=0.83.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
@@ -112,7 +112,7 @@ set sv_respawnTime 0
 setr inventory:framework qbx
 setr inventory:slots 50
 setr inventory:weight 85000
-setr inventory:keys ["TAB", "K", "F1"]
+setr inventory:keys ["TAB", "K", "F2"]
 setr inventory:police ["police", "bcso", "sasp"]
 set inventory:clearstashes ""
 set inventory:versioncheck false
@@ -240,6 +240,10 @@ while read -r name ref; do
     [[ $name != ox_* ]] || owner=communityox
     [[ -z $name ]] || get "https://github.com/$owner/$name" "$ref" "$new/$name"
 done <<< "$RESOURCES"
+# The phone comes from QBCore. The patch is for its page and the player's side; the
+# server side is SARE's own.
+get https://github.com/qbcore-framework/qb-phone 333e8132359b1c50c31c2bc6db8e8a64db6c93f6 "$new/qb-phone"
+git -C "$new/qb-phone" apply "$new/qbx_core/sare/patches/qb-phone.patch" && grep -q "SARE has no camera" "$new/qb-phone/client.lua" || die "qb-phone has changed"
 cp -a "$new/qbx_core/sare/resources/." "$new/"
 # The city hall in Port Meridian, in place of the one in Los Santos.
 sed -i 's/vec3(-265.0, -963.6, 31.2)/vec3(2660.0, -1541.1, 10.34)/' "$new/qbx_cityhall/config/shared.lua"
@@ -253,6 +257,9 @@ sed -i 's|https://pro.fontawesome.com/releases/v5.13.0/css/all.css|https://cdn.j
 sed -i -E 's/@import url\([^)]*cdnfonts[^)]*\);//' "$hud/styles.css"
 sed -i 's|content: "MPH";|content: "KM/H";|' "$hud/styles.css"
 cat "$new/qbx_core/sare/hud.css" >> "$hud/styles.css"
+# Its settings say that health always shows, as sare/resources/qbx_hud/config/shared.lua does.
+sed -i '/initIsDynamicHealthChecked: function/,/},/s/return false;/return true;/' "$hud/app.js"
+grep -A5 'initIsDynamicHealthChecked: function' "$hud/app.js" | grep -q 'return true;' || die "qbx_hud's page has changed"
 grep -q fontawesome-free "$hud/index.html" && grep -q KM/H "$hud/styles.css" || die "qbx_hud's page has changed"
 
 # A mark on the map has no height, so the finish of a race is a place on the map.
