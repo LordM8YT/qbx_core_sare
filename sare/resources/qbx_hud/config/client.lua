@@ -1,4 +1,6 @@
-DisplaySpeedometer(false) -- SARE's own: this HUD has one
+-- SARE's own speedometer and health bar step aside: this HUD has them.
+DisplaySpeedometer(false)
+DisplayStatus(false)
 
 return {
     menuKey = 'I', -- Key to open the HUD menu

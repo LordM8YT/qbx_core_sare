@@ -65,7 +65,7 @@ qbx_radio       adca92617a13b25ec5197ab94751b0f09c86de2a
 "
 # ox_inventory needs qbx_vehicles, the others need ox_inventory, and the radio pma-voice.
 NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory"; print "pma-voice" } END { print "sky_phone" }' <<< "$RESOURCES")
-SARE=0.85.0   # the oldest SARE that runs all this
+SARE=0.86.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip

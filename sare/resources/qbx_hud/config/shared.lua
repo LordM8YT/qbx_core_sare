@@ -18,7 +18,7 @@ return {
         isDynamicOxygenChecked = true, -- isDynamicOxygenChecked
         isChangeFPSChecked = true, -- isChangeFPSChecked
         isHideMapChecked = false, -- isHideMapChecked
-        isToggleMapBordersChecked = false, -- they belong to GTA V's map
+        isToggleMapBordersChecked = true, -- isToggleMapBordersChecked
         isDynamicEngineChecked = true, -- isDynamicEngineChecked
         isDynamicNitroChecked = true, -- isDynamicNitroChecked
         isChangeCompassFPSChecked = true, -- isChangeCompassFPSChecked
