@@ -54,12 +54,17 @@ qbx_pawnshop    7fcc2ac0e80d465eb35fe9d1277731951d5b168e
 qbx_recyclejob  f41398fade063da04f379002c5e3544d50a8faf6
 qbx_carwash     02a49af8604546bd80248a14569a4a6edb43f792
 qbx_storerobbery fe573f21011f8a74fbf84507a113fe8f01e03c78
+qbx_vehiclesales 13b99587a6fd34eaa8c5c72681556d6410aff1e8
+qbx_streetraces 90a80d1011f7e7cb03881af08282d0758fe4230e
+qbx_smallresources 1d3072204b1b1e0b304fc72f4fa87da15ff59523
+qbx_customs     7f769e46b99d5ae2ffa00c76aee51355280b0687
+qbx_diving      d45157b3b244dea42194fe9e35c35fe9f5573b7d
 qbx_hud         deed9dcdd46307506d11a2ca0c6f5ee37043b8b4
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 # ox_inventory needs qbx_vehicles, and the others need ox_inventory.
 NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" }' <<< "$RESOURCES")
-SARE=0.80.0   # the oldest SARE that runs all this
+SARE=0.83.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip
@@ -249,6 +254,19 @@ sed -i -E 's/@import url\([^)]*cdnfonts[^)]*\);//' "$hud/styles.css"
 sed -i 's|content: "MPH";|content: "KM/H";|' "$hud/styles.css"
 cat "$new/qbx_core/sare/hud.css" >> "$hud/styles.css"
 grep -q fontawesome-free "$hud/index.html" && grep -q KM/H "$hud/styles.css" || die "qbx_hud's page has changed"
+
+# A mark on the map has no height, so the finish of a race is a place on the map.
+race=$new/qbx_streetraces/server/main.lua
+sed -i 's/#(GetEntityCoords(ped) - finishCoords) > 20.0/#(GetEntityCoords(ped).xy - finishCoords.xy) > 20.0/' "$race"
+grep -q 'finishCoords.xy' "$race" || die "qbx_streetraces has changed"
+
+# Cars here have no spoilers, wheels or plates to choose between, and their
+# coordinates are on the ground, so the camera begins higher and further away.
+customs=$new/qbx_customs/client/menus/main.lua
+sed -i -E '/^        \{\r?$/{N;/menus.main.parts/{N;N;N;N;N;d}}' "$customs"
+cam=$new/qbx_customs/client/dragcam.lua
+sed -i 's/^local angleY = 0.0/local angleY = 15.0/; s/initial or 5.0/initial or 7.0/' "$cam"
+grep -q 'angleY = 15.0' "$cam" && grep -q 'or 7.0' "$cam" && ! grep -q 'menus.parts' "$customs" && grep -q 'menus.colors' "$customs" || die "qbx_customs has changed"
 
 cat "$new/qbx_core/sare/lockpick.css" >> "$new/qbx_storerobbery/html/style.css"
 
