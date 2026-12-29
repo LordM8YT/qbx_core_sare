@@ -56,6 +56,7 @@ qbx_carwash     02a49af8604546bd80248a14569a4a6edb43f792
 qbx_storerobbery fe573f21011f8a74fbf84507a113fe8f01e03c78
 qbx_vehiclesales 13b99587a6fd34eaa8c5c72681556d6410aff1e8
 qbx_streetraces 90a80d1011f7e7cb03881af08282d0758fe4230e
+qbx_smallresources 1d3072204b1b1e0b304fc72f4fa87da15ff59523
 qbx_customs     7f769e46b99d5ae2ffa00c76aee51355280b0687
 qbx_diving      d45157b3b244dea42194fe9e35c35fe9f5573b7d
 qbx_hud         deed9dcdd46307506d11a2ca0c6f5ee37043b8b4

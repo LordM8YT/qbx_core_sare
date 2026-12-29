@@ -63,7 +63,7 @@ You need SARE 0.83.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_diving`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_smallresources`, `qbx_diving`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -159,6 +159,7 @@ Also different:
 
 - `ox_target`: the eye finds places, cars and people. Doors and boots of cars do not open yet.
 - `ox_fuel`: there is no petrol can, because SARE has no weapons as items yet. `qbx_carwash`: a car's dirt is counted, but not drawn.
+- `qbx_smallresources`: only food, drinks, drugs, lock picks and tackling. Most of the rest turns off things GTA V has and SARE does not.
 - `qbx_diving`: swimmers stay at the surface, so corals are picked from it, off Palm Shore, and no diving gear is needed.
 - `qbx_customs`: a bay in the yard of Torque & Sons sells paint, engine, brakes, gearbox and turbo. One paint covers the whole car. There is no neon, tinted glass, wheels or other body parts, so those menus are left out.
 - `qbx_vehiclesales`: a car keeps its paint and upgrades. `qbx_streetraces`: the finish is a place on the map, without a height.
