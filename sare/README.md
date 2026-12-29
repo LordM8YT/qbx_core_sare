@@ -137,6 +137,11 @@ somebody out before that (`sare/jail.lua`).
 F1 opens the phone, if you have one: new characters do, and shops sell them. It has contacts, messages
 with your position, mail from the jobs, Twitter, adverts, your cars and where they are, who is on duty, and
 the bank: transfers, and bills that police, medics, mechanics and drivers send with `/bill 2 250 reason`.
+Call somebody from Contacts. The phone goes away when they answer: hold N to speak, and F1 brings it back to hang up.
+
+Hold N to talk to those near you. The key above Tab changes between whispering (3 m), talking (7 m) and
+shouting (15 m). A radio, from a shop, talks to everybody on the same channel: use it, press the right knob,
+type a channel and press Enter, then hold Caps Lock to speak. Channels 1 to 10 are for police and medics on duty.
 
 Fines and hospital bills go to the job's account, which the boss sees with `/society`
 (`sare/society.lua`). There is no other bank screen yet.
@@ -164,8 +169,9 @@ Also different:
 - `ox_target`: the eye finds places, cars and people. Doors and boots of cars do not open yet.
 - `ox_fuel`: there is no petrol can, because SARE has no weapons as items yet. `qbx_carwash`: a car's dirt is counted, but not drawn.
 - `qb-phone`: it comes from QBCore. Its server side is written again (`sare/resources/qb-phone/server.lua`), because
-  the original believes what a player's game says about money and messages. There are no calls, because SARE has no
-  voice chat yet, and no camera, pictures, crypto, houses or police app.
+  the original believes what a player's game says about money and messages. It has no camera, pictures, crypto, houses or police app.
+- `pma-voice` and `qbx_radio`: without `/muteply` (use `/mute`), listening in as a spectator and animations. Players do
+  not have the radio in their hand.
 - `qbx_smallresources`: only food, drinks, drugs, lock picks and tackling. Most of the rest turns off things GTA V has and SARE does not.
 - `qbx_diving`: swimmers stay at the surface, so corals are picked from it, off Palm Shore, and no diving gear is needed.
 - `qbx_customs`: a bay in the yard of Torque & Sons sells paint, engine, brakes, gearbox and turbo. One paint covers the whole car. There is no neon, tinted glass, wheels or other body parts, so those menus are left out.

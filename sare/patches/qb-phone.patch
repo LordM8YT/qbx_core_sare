@@ -1,5 +1,5 @@
 diff --git a/client.lua b/client.lua
-index 18674fa..775df84 100644
+index 18674fa..9af89cf 100644
 --- a/client.lua
 +++ b/client.lua
 @@ -1,10 +1,7 @@
@@ -67,7 +67,87 @@ index 18674fa..775df84 100644
  local function DisableDisplayControlActions()
      DisableControlAction(0, 1, true)   -- disable mouse look
      DisableControlAction(0, 2, true)   -- disable mouse look
-@@ -523,6 +487,11 @@ end)
+@@ -367,9 +331,6 @@ end
+ 
+ local function CancelCall()
+     TriggerServerEvent('qb-phone:server:CancelCall', PhoneData.CallData)
+-    if PhoneData.CallData.CallType == 'ongoing' then
+-        exports['pma-voice']:removePlayerFromCall(PhoneData.CallData.CallId)
+-    end
+     PhoneData.CallData.CallType = nil
+     PhoneData.CallData.InCall = false
+     PhoneData.CallData.AnsweredCall = false
+@@ -388,36 +349,24 @@ local function CancelCall()
+ 
+     TriggerServerEvent('qb-phone:server:SetCallState', false)
+ 
+-    if not PhoneData.isOpen then
+-        SendNUIMessage({
+-            action = 'PhoneNotification',
+-            PhoneNotify = {
+-                title = 'Phone',
+-                text = 'The call has been ended',
+-                icon = 'fas fa-phone',
+-                color = '#e84118',
+-            },
+-        })
+-    else
+-        SendNUIMessage({
+-            action = 'PhoneNotification',
+-            PhoneNotify = {
+-                title = 'Phone',
+-                text = 'The call has been ended',
+-                icon = 'fas fa-phone',
+-                color = '#e84118',
+-            },
+-        })
++    SendNUIMessage({
++        action = 'PhoneNotification',
++        PhoneNotify = {
++            title = 'Phone',
++            text = 'The call has been ended',
++            icon = 'fas fa-phone',
++            color = '#e84118',
++        },
++    })
+ 
+-        SendNUIMessage({
+-            action = 'SetupHomeCall',
+-            CallData = PhoneData.CallData,
+-        })
++    SendNUIMessage({
++        action = 'SetupHomeCall',
++        CallData = PhoneData.CallData,
++    })
+ 
+-        SendNUIMessage({
+-            action = 'CancelOutgoingCall',
+-        })
+-    end
++    SendNUIMessage({
++        action = 'CancelOutgoingCall',
++    })
+ end
+ 
+ local function CallContact(CallData, AnonymousCall)
+@@ -436,7 +385,7 @@ local function CallContact(CallData, AnonymousCall)
+             if RepeatCount + 1 ~= Config.CallRepeats + 1 then
+                 if PhoneData.CallData.InCall then
+                     RepeatCount = RepeatCount + 1
+-                    TriggerServerEvent('InteractSound_SV:PlayOnSource', 'demo', 0.1)
++                    SendNUIMessage({ action = 'Ring', incoming = false })
+                 else
+                     break
+                 end
+@@ -486,7 +435,6 @@ local function AnswerCall()
+         end)
+ 
+         TriggerServerEvent('qb-phone:server:AnswerCall', PhoneData.CallData)
+-        exports['pma-voice']:addPlayerToCall(PhoneData.CallData.CallId)
+     else
+         PhoneData.CallData.InCall = false
+         PhoneData.CallData.CallType = nil
+@@ -523,6 +471,11 @@ end)
  
  RegisterKeyMapping('phone', 'Open Phone', 'keyboard', Config.OpenPhone)
  
@@ -79,7 +159,7 @@ index 18674fa..775df84 100644
  -- NUI Callbacks
  
  RegisterNUICallback('CancelOutgoingCall', function(_, cb)
-@@ -631,11 +600,7 @@ RegisterNUICallback('GetMails', function(_, cb)
+@@ -631,11 +584,7 @@ RegisterNUICallback('GetMails', function(_, cb)
  end)
  
  RegisterNUICallback('GetWhatsappChat', function(data, cb)
@@ -92,7 +172,7 @@ index 18674fa..775df84 100644
  end)
  
  RegisterNUICallback('GetProfilePicture', function(data, cb)
-@@ -718,7 +683,6 @@ RegisterNUICallback('PayInvoice', function(data, cb)
+@@ -718,7 +667,6 @@ RegisterNUICallback('PayInvoice', function(data, cb)
      QBCore.Functions.TriggerCallback('qb-phone:server:PayInvoice', function(resp)
          cb(resp)
      end, society, amount, invoiceId, senderCitizenId)
@@ -100,7 +180,7 @@ index 18674fa..775df84 100644
  end)
  
  RegisterNUICallback('DeclineInvoice', function(data, cb)
-@@ -728,7 +692,6 @@ RegisterNUICallback('DeclineInvoice', function(data, cb)
+@@ -728,7 +676,6 @@ RegisterNUICallback('DeclineInvoice', function(data, cb)
      QBCore.Functions.TriggerCallback('qb-phone:server:DeclineInvoice', function(resp)
          cb(resp)
      end, society, amount, invoiceId)
@@ -108,7 +188,7 @@ index 18674fa..775df84 100644
  end)
  
  RegisterNUICallback('EditContact', function(data, cb)
-@@ -772,71 +735,10 @@ RegisterNUICallback('UpdateProfilePicture', function(data, cb)
+@@ -772,71 +719,10 @@ RegisterNUICallback('UpdateProfilePicture', function(data, cb)
      cb('ok')
  end)
  
@@ -183,7 +263,7 @@ index 18674fa..775df84 100644
  end)
  
  RegisterNUICallback('GetMentionedTweets', function(_, cb)
-@@ -908,13 +810,15 @@ end)
+@@ -908,13 +794,15 @@ end)
  
  
  RegisterNUICallback('track-vehicle', function(data, cb)
@@ -205,28 +285,9 @@ index 18674fa..775df84 100644
  end)
  
  RegisterNUICallback('DeleteContact', function(data, cb)
-@@ -1269,246 +1173,32 @@ RegisterNUICallback('GetWhatsappChats', function(_, cb)
-     end, PhoneData.Chats)
+@@ -1284,231 +1172,25 @@ RegisterNUICallback('CallContact', function(data, cb)
  end)
  
--RegisterNUICallback('CallContact', function(data, cb)
--    QBCore.Functions.TriggerCallback('qb-phone:server:GetCallState', function(CanCall, IsOnline, _)
--        local status = {
--            CanCall = CanCall,
--            IsOnline = IsOnline,
--            InCall = PhoneData.CallData.InCall,
--        }
--        cb(status)
--        if CanCall and not status.InCall and (data.ContactData.number ~= PhoneData.PlayerData.charinfo.phone) then
--            CallContact(data.ContactData, data.Anonymous)
--        end
--    end, data.ContactData)
-+-- Calls need voice chat, which SARE does not have yet.
-+RegisterNUICallback('CallContact', function(_, cb)
-+    cb({ CanCall = false, IsOnline = true, InCall = false })
- end)
- 
-+-- The server writes the message on both phones and answers with this side of it.
  RegisterNUICallback('SendMessage', function(data, cb)
 -    local ChatMessage = data.ChatMessage
 -    local ChatDate = data.ChatDate
@@ -469,7 +530,7 @@ index 18674fa..775df84 100644
  -- Handler Events
  
  RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
-@@ -1588,6 +1278,7 @@ RegisterNetEvent('qb-phone:client:UpdateTweets', function(src, Tweets, NewTweetD
+@@ -1588,6 +1270,7 @@ RegisterNetEvent('qb-phone:client:UpdateTweets', function(src, Tweets, NewTweetD
      PhoneData.Tweets = Tweets
      local MyPlayerId = PhoneData.PlayerData.source
      if not delete then -- New Tweet
@@ -477,7 +538,7 @@ index 18674fa..775df84 100644
          if src ~= MyPlayerId then
              SendNUIMessage({
                  action = 'PhoneNotification',
-@@ -1598,10 +1289,6 @@ RegisterNetEvent('qb-phone:client:UpdateTweets', function(src, Tweets, NewTweetD
+@@ -1598,10 +1281,6 @@ RegisterNetEvent('qb-phone:client:UpdateTweets', function(src, Tweets, NewTweetD
                      color = '#1DA1F2',
                  },
              })
@@ -488,6 +549,85 @@ index 18674fa..775df84 100644
          else
              SendNUIMessage({
                  action = 'PhoneNotification',
+@@ -1746,7 +1425,6 @@ RegisterNetEvent('qb-phone:client:CancelCall', function()
+         SendNUIMessage({
+             action = 'CancelOngoingCall'
+         })
+-        exports['pma-voice']:removePlayerFromCall(PhoneData.CallData.CallId)
+     end
+     PhoneData.CallData.CallType = nil
+     PhoneData.CallData.InCall = false
+@@ -1765,37 +1443,24 @@ RegisterNetEvent('qb-phone:client:CancelCall', function()
+ 
+     TriggerServerEvent('qb-phone:server:SetCallState', false)
+ 
+-    if not PhoneData.isOpen then
+-        SendNUIMessage({
+-            action = 'PhoneNotification',
+-            NotifyData = {
+-                title = 'Phone',
+-                content = 'The call has been ended',
+-                icon = 'fas fa-phone',
+-                timeout = 3500,
+-                color = '#e84118',
+-            },
+-        })
+-    else
+-        SendNUIMessage({
+-            action = 'PhoneNotification',
+-            PhoneNotify = {
+-                title = 'Phone',
+-                text = 'The call has been ended',
+-                icon = 'fas fa-phone',
+-                color = '#e84118',
+-            },
+-        })
++    SendNUIMessage({
++        action = 'PhoneNotification',
++        PhoneNotify = {
++            title = 'Phone',
++            text = 'The call has been ended',
++            icon = 'fas fa-phone',
++            color = '#e84118',
++        },
++    })
+ 
+-        SendNUIMessage({
+-            action = 'SetupHomeCall',
+-            CallData = PhoneData.CallData,
+-        })
++    SendNUIMessage({
++        action = 'SetupHomeCall',
++        CallData = PhoneData.CallData,
++    })
+ 
+-        SendNUIMessage({
+-            action = 'CancelOutgoingCall',
+-        })
+-    end
++    SendNUIMessage({
++        action = 'CancelOutgoingCall',
++    })
+ end)
+ 
+ RegisterNetEvent('qb-phone:client:GetCalled', function(CallerNumber, CallId, AnonymousCall)
+@@ -1830,7 +1495,7 @@ RegisterNetEvent('qb-phone:client:GetCalled', function(CallerNumber, CallId, Ano
+                     QBCore.Functions.TriggerCallback('qb-phone:server:HasPhone', function(HasPhone)
+                         if HasPhone then
+                             RepeatCount = RepeatCount + 1
+-                            TriggerServerEvent('InteractSound_SV:PlayOnSource', 'ringing', 0.2)
++                            SendNUIMessage({ action = 'Ring', incoming = true })
+ 
+                             if not PhoneData.isOpen then
+                                 SendNUIMessage({
+@@ -2127,7 +1792,6 @@ RegisterNetEvent('qb-phone:client:AnswerCall', function()
+                 Wait(1000)
+             end
+         end)
+-        exports['pma-voice']:addPlayerToCall(PhoneData.CallData.CallId)
+     else
+         PhoneData.CallData.InCall = false
+         PhoneData.CallData.CallType = nil
 diff --git a/config.lua b/config.lua
 index 1160fbe..2ab46a7 100644
 --- a/config.lua
@@ -515,47 +655,42 @@ index b1ffd04..7b5da2d 100644
 +/* SARE: no camera, and pictures from other sites do not show in its pages. */
 +#take-pic, #tweet-new-url, #new-advert-photo, #advert-new-url, #send-image,
 +[data-background="custom-background"], [data-profilepicture="custom-profilepicture"] { display: none !important; }
-diff --git a/html/js/lawyers.js b/html/js/lawyers.js
-index 0c56e06..1b9ba73 100644
---- a/html/js/lawyers.js
-+++ b/html/js/lawyers.js
-@@ -181,7 +181,7 @@ $(document).on('click', '.lawyer-list-call', function(e){
-                         QB.Phone.Notifications.Add("fas fa-phone", "Phone", "You are already connected to a call!");
-                     }
-                 } else {
--                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is already in a call");
-+                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "Calls don't work yet. Send a message instead");
-                 }
-             } else {
-                 QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is not available!");
-diff --git a/html/js/phone.js b/html/js/phone.js
-index 01ecae4..8130847 100644
---- a/html/js/phone.js
-+++ b/html/js/phone.js
-@@ -123,7 +123,7 @@ $(document).on('click', '.phone-recent-call', function(e){
-                         QB.Phone.Notifications.Add("fas fa-phone", "Phone", "You're already in a call!");
-                     }
-                 } else {
--                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is busy!");
-+                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "Calls don't work yet. Send a message instead");
-                 }
-             } else {
-                 QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is not available!");
-@@ -172,7 +172,7 @@ $(document).on('click', ".phone-keypad-key-call", function(e){
-                         QB.Phone.Notifications.Add("fas fa-phone", "Phone", "You're already in a call!");
-                     }
-                 } else {
--                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is busy!");
-+                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "Calls don't work yet. Send a message instead");
-                 }
-             } else {
-                 QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is not available!");
-@@ -513,7 +513,7 @@ SetupCall = function(cData) {
-                         QB.Phone.Notifications.Add("fas fa-phone", "Phone", "You're already in a call!");
-                     }
-                 } else {
--                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is in a call!");
-+                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "Calls don't work yet. Send a message instead");
-                 }
-             } else {
-                 QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is not available!");
+diff --git a/html/js/app.js b/html/js/app.js
+index 7a908fc..933d0d1 100644
+--- a/html/js/app.js
++++ b/html/js/app.js
+@@ -564,6 +564,9 @@ $(document).ready(function(){
+             case "Notification":
+                 QB.Screen.Notification(event.data.NotifyData.title, event.data.NotifyData.content, event.data.NotifyData.icon, event.data.NotifyData.timeout, event.data.NotifyData.color);
+                 break;
++            case "Ring":
++                Ring(event.data.incoming);
++                break;
+             case "PhoneNotification":
+                 QB.Phone.Notifications.Add(event.data.PhoneNotify.icon, event.data.PhoneNotify.title, event.data.PhoneNotify.text, event.data.PhoneNotify.color, event.data.PhoneNotify.timeout);
+                 break;
+@@ -685,4 +688,22 @@ $(document).ready(function(){
+                 break;
+         }
+     })
+-});
+\ No newline at end of file
++});
++
++// SARE: InteractSound's sounds are not here, so the page rings itself. The one
++// who calls hears one long, low tone.
++let ringer;
++function Ring(incoming) {
++    ringer = ringer || new AudioContext();
++    const volume = ringer.createGain();
++    volume.gain.value = incoming ? 0.08 : 0.03;
++    volume.connect(ringer.destination);
++    const notes = incoming ? [[0, 660], [0.15, 880], [0.3, 660], [0.45, 880], [0.6, 660], [0.75, 880]] : [[0, 425]];
++    for (const [at, pitch] of notes) {
++        const tone = ringer.createOscillator();
++        tone.frequency.value = pitch;
++        tone.connect(volume);
++        tone.start(ringer.currentTime + at);
++        tone.stop(ringer.currentTime + at + (incoming ? 0.13 : 1));
++    }
++}
