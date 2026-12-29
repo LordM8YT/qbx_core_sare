@@ -9,11 +9,11 @@ LGPL-3.0); Qbox is made by the [Qbox Project](https://github.com/Qbox-project).
 `qbx_cityhall`, buying, test driving and financing a car, locking it, parking it,
 the impound lot, the boss menu, `ox_inventory` with shops, boots and glove boxes, and
 the garbage, trucker, taxi, bus, tow, mechanic, ambulance and police jobs, jail, injuries and the
-hospital, the scrap yard, the pawn shop, the recycling job, the scoreboard, the HUD, petrol, the car wash and robbing a shop. Not tried yet: a medic who helps another player.
+hospital, the scrap yard, the pawn shop, the recycling job, the scoreboard, the HUD, petrol, the car wash, robbing a shop, the used car lot and street races. Not tried yet: a medic who helps another player.
 
 ## Install
 
-You need SARE 0.80.0 or newer, both the server and the game.
+You need SARE 0.81.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
@@ -63,7 +63,7 @@ You need SARE 0.80.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -123,6 +123,8 @@ the originals.
 | Meridian Police, the reception | Go on duty with E. The police job comes from a boss or an admin (`/setjob 1 police 4`). Equipment is in the armoury, evidence lockers in the offices, cars in the lane behind the gate, and impounded cars in the yard. Press Z: Citizen, then Interaction, has handcuffs (you need the item) and the car, and Job has escort, search, jail, cones and barriers. `/fine` writes a fine, `/cam 1` and `/cam 2` show the cameras |
 | Hall 9 at the port, the small door | Recycling job, open to everyone: clock in, fetch the package below the yellow marker and hand it in for materials |
 | Big Lou Scrap, east of town | E at the office hut for the list of cars they take. Drive one below the crane and press E for its materials. Not cars that a player owns |
+| The used car lot at Hollow Creek Airfield | Drive your own car to the marker and press E to put it up for sale, or sell it to the lot at once. Other players see it standing there: walk up to it and press E to buy it. The seller gets the money less a fee, also when offline |
+| Anywhere, in a car | Street races: put a mark on the map (M, right click) more than 500 m away, then `/createrace 50`. Others drive up and press H to join for the same stake, and `/startrace` counts down. The first at the mark takes the pot. `/stoprace` calls it off, `/quitrace` leaves it |
 | Pawn & Loan on Harbor Avenue, the yellow shop | Sell jewellery and electronics, or have it melted to gold bars |
 
 If you run out of health you fall and bleed. Press G to call a medic, or wait and hold E to
@@ -147,7 +149,7 @@ menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and 
 | `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, the radial menu (as a list), input dialogs, progress bars | Icons, colours and positions in those menus |
 | `ox_inventory`, with all its exports: items, shops, stashes, drops, boots and glove boxes | Weapons as items |
 | `MySQL.query`, `insert`, `update`, `prepare`, `transaction` | SQL that SQLite does not have; see SARE's `docs/database.md` |
-| `IsControlJustPressed(0, 38)`, blips, server objects with the name of one of the map's props (`road_cone`) | Props made by a client script, GTA V animations and scenarios |
+| `IsControlJustPressed(0, 38)`, blips, cars and props of client scripts, objects with the name of one of the map's props (`road_cone`) | Props with GTA V names, GTA V animations and scenarios |
 
 Also different:
 
@@ -157,6 +159,7 @@ Also different:
 
 - `ox_target`: the eye finds places, cars and people. Doors and boots of cars do not open yet.
 - `ox_fuel`: there is no petrol can, because SARE has no weapons as items yet. `qbx_carwash`: a car's dirt is counted, but not drawn.
+- `qbx_vehiclesales`: a car keeps its paint, but SARE has no tuning to sell with it. `qbx_streetraces`: the finish is a place on the map, without a height.
 - `qbx_adminmenu`: becoming invisible, other characters, weapons and Tune Vehicle do nothing yet. Others see an admin who flies.
 - `qbx_police`: spike strips and helicopters are off, because SARE's tyres cannot burst and it has
   no aircraft. The cone, the barrier, the sign, the tent and the light are the map's own.
