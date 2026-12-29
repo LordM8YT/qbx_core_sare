@@ -45,6 +45,7 @@ qbx_medical     731cfad3f9b8b804ca029c877ca812036ee020b6
 qbx_ambulancejob c337edf321e45aa6861ba08a73503a839eaa8b9b
 qbx_police      efe8c5a52c8e8ebce1ab77d6ee2518c06d5c79d5
 qbx_seatbelt    c90bca42334a1825546a27c0386e8330437041a2
+qbx_adminmenu   082dd5895542e4fba9c9a5bf6f425e17a05a960c
 qbx_scoreboard  15aea78702e19d4c390d40a46a647bdb7326b53e
 qbx_scrapyard   4fdd7e5cbcd375e82231a8a71b39492147e60d4d
 qbx_pawnshop    7fcc2ac0e80d465eb35fe9d1277731951d5b168e
@@ -54,7 +55,7 @@ qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 # ox_inventory needs qbx_vehicles, and the others need ox_inventory.
 NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" }' <<< "$RESOURCES")
-SARE=0.78.0   # the oldest SARE that runs all this
+SARE=0.79.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip
@@ -108,6 +109,10 @@ set inventory:clearstashes ""
 set inventory:versioncheck false
 set qbx:acknowledge true
 add_ace group.admin admin allow
+add_ace group.mod mod allow
+add_ace group.support support allow
+add_principal group.admin group.mod
+add_principal group.mod group.support
 ensure sare-rp-map
 ensure oxmysql
 ensure ox_lib
@@ -252,6 +257,12 @@ sed -i 's/lib.getClosestVehicle(coords)/lib.getClosestVehicle(coords, 4.0)/' "$p
 sed -i -E 's/, 1, true\)$/, 0.0, true)/; s/, 0\.3\)$/, 0.0)/' "$new/qbx_police/server/objects.lua"
 grep -q 'coords, 4.0' "$police/interactions.lua" && grep -q 'coords, 4.0' "$police/job.lua" &&
     ! grep -qE ', (1, true|0\.3)\)$' "$new/qbx_police/server/objects.lua" || die "qbx_police has changed"
+
+# Noclip: SARE's headings are half a turn from GTA V's, and its players stand on their coordinates.
+noclip=$new/qbx_adminmenu/client/admin.lua
+sed -i 's/(360 + camRot.z) % 360/(180 + camRot.z) % 360/; s/0.0, 0.0, rot.z, 75.0/0.0, 0.0, rot.z + 180.0, 75.0/
+    s/AttachCamToEntity(noclipCam, ent, 0.0, 0.0, 0.0, true)/AttachCamToEntity(noclipCam, ent, 0.0, 0.0, 1.7, true)/' "$noclip"
+grep -q '180 + camRot' "$noclip" && grep -q 'rot.z + 180' "$noclip" && grep -q 'ent, 0.0, 0.0, 1.7' "$noclip" || die "qbx_adminmenu has changed"
 
 # It picks 40 different cars, and would look for them forever: Port Meridian has five.
 sed -i 's/while #currentVehicles < 40 do/while #currentVehicles < math.min(40, #config.vehicles) do/' "$new/qbx_scrapyard/server/main.lua"

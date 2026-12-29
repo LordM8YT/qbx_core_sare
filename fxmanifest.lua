@@ -47,6 +47,7 @@ server_scripts {
     'sare/society.lua',
     'sare/spawn.lua',
     'sare/vehicles-server.lua',
+    'sare/weather.lua',
     'bridge/qb/server/main.lua',
 }
 
@@ -72,7 +73,7 @@ files {
 
 dependencies {
     '/server:10731',
-    '/sare:0.78',
+    '/sare:0.79',
     '/onesync',
     'ox_lib',
     'oxmysql',

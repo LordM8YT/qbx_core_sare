@@ -13,7 +13,7 @@ hospital, the scrap yard, the pawn shop, the recycling job, the scoreboard and t
 
 ## Install
 
-You need SARE 0.78.0 or newer, both the server and the game.
+You need SARE 0.79.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
@@ -63,7 +63,7 @@ You need SARE 0.78.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -79,7 +79,8 @@ this resource answers to those last two names.
 
 ## Try it
 
-In the game: Tab for the inventory, 1 to 5 for its first items, `/me waves`. Admins: `/optin` first, then
+In the game: Tab for the inventory, 1 to 5 for its first items, `/me waves`. Admins: `/optin` first (it is
+remembered, and once more turns it off), then `/admin` for the menu, `/noclip`, `/names`, `/weather rain`, `/time 14`,
 `/car taxi` and `/dv`. The cars are the map's own, such as `sedan` and `police`. In the server console, with the
 player's server ID:
 
@@ -151,6 +152,7 @@ Also different:
   can wake up in the wrong place.
 - A hit always lands on the chest: SARE does not know where a shot landed.
 
+- `qbx_adminmenu`: becoming invisible, other characters, weapons and Tune Vehicle do nothing yet. Others see an admin who flies.
 - `qbx_police`: spike strips and helicopters are off, because SARE's tyres cannot burst and it has
   no aircraft. The cone, the barrier, the sign, the tent and the light are the map's own.
 
@@ -163,6 +165,7 @@ Also different:
 | `sare/spawn.lua` | Puts a character back where it was |
 | `sare/mail.lua` | Shows mail to the phone on the screen |
 | `sare/jail.lua` | The jail behind `exports.qbx_prison` |
+| `sare/weather.lua` | The weather and the clock, for admins |
 | `sare/society.lua` | The accounts of jobs behind `exports['Renewed-Banking']` |
 | `sare/idcard.lua` | Cards behind `exports.qbx_idcard` |
 | `sare/install-vps.sh` | Changes a rented SARE server to Qbox and back |
