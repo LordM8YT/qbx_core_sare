@@ -9,11 +9,11 @@ LGPL-3.0); Qbox is made by the [Qbox Project](https://github.com/Qbox-project).
 `qbx_cityhall`, buying, test driving and financing a car, locking it, parking it,
 the impound lot, the boss menu, `ox_inventory` with shops, boots and glove boxes, and
 the garbage, trucker, taxi, bus, tow, mechanic, ambulance and police jobs, jail, injuries and the
-hospital, the scrap yard, the pawn shop, the recycling job, the scoreboard and the HUD. Not tried yet: a medic who helps another player.
+hospital, the scrap yard, the pawn shop, the recycling job, the scoreboard, the HUD, petrol, the car wash and robbing a shop. Not tried yet: a medic who helps another player.
 
 ## Install
 
-You need SARE 0.79.0 or newer, both the server and the game.
+You need SARE 0.80.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
@@ -63,7 +63,7 @@ You need SARE 0.79.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -103,6 +103,9 @@ the originals.
 | Where | What |
 | --- | --- |
 | Quickmoon 24/7 and the gas stations | Food, drinks, a phone and a radio: stand at the counter and press E |
+| The pumps of a gas station | Step out of the car and press E beside it to fill up. Cars use fuel, and an empty one stops |
+| The car wash next to Mesa Fuel | Drive in and press E, for $20 |
+| The till of Quickmoon 24/7, Octavo and Mesa Fuel | Hold Left Alt, click the blue dot and Open Register, with a lockpick from Torque & Sons. Move the mouse to turn the pick and hold D to turn the lock. The note you may find has the code of the shop's safe: E beside it. No police needs to be on duty (`minimumCops` in the resource's config) |
 | Torque & Sons, at the workshop | Lockpicks, repair kits and cleaning kits |
 | Behind a car | K opens the boot. In a car, Tab shows the glove box |
 | Vanterra Motors | Stand by a car outside and press E: test drive, buy or finance. The desk inside takes payments |
@@ -144,7 +147,7 @@ menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and 
 | `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, the radial menu (as a list), input dialogs, progress bars | Icons, colours and positions in those menus |
 | `ox_inventory`, with all its exports: items, shops, stashes, drops, boots and glove boxes | Weapons as items |
 | `MySQL.query`, `insert`, `update`, `prepare`, `transaction` | SQL that SQLite does not have; see SARE's `docs/database.md` |
-| `IsControlJustPressed(0, 38)`, blips, server objects with the name of one of the map's props (`road_cone`) | `ox_target`, props made by a client script, GTA V animations and scenarios |
+| `IsControlJustPressed(0, 38)`, blips, server objects with the name of one of the map's props (`road_cone`) | Props made by a client script, GTA V animations and scenarios |
 
 Also different:
 
@@ -152,6 +155,8 @@ Also different:
   can wake up in the wrong place.
 - A hit always lands on the chest: SARE does not know where a shot landed.
 
+- `ox_target`: the eye finds places, cars and people. Doors and boots of cars do not open yet.
+- `ox_fuel`: there is no petrol can, because SARE has no weapons as items yet. `qbx_carwash`: a car's dirt is counted, but not drawn.
 - `qbx_adminmenu`: becoming invisible, other characters, weapons and Tune Vehicle do nothing yet. Others see an admin who flies.
 - `qbx_police`: spike strips and helicopters are off, because SARE's tyres cannot burst and it has
   no aircraft. The cone, the barrier, the sign, the tent and the light are the map's own.

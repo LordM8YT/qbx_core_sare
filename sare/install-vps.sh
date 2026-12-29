@@ -26,10 +26,12 @@ OLD=/var/backups/sare/before-qbox.tar.gz   # what --clean removed, for --undo
 QBX="$DATA/resources/[local]/[qbx]"   # [local] is kept when SARE's scripts are updated
 FORK=https://github.com/LordM8YT/qbx_core_sare
 FORK_REF=${QBX_REF:-main}
-# Qbox's own resources, unchanged but for the places in sare/resources. In the
+# Qbox's own resources and two of ox's, unchanged but for the places in sare/resources. In the
 # order they start.
 RESOURCES="
 qbx_vehicles    53aca143103cd1b505aacd9b66f8ac5d100d0a88
+ox_target       3e676adeedff1530bbcaae6b42b5931f95a1d9e6
+ox_fuel         8d37f9747952f651b6bdf3bbad56bcb436e810c2
 qbx_cityhall    069a5533d2cb34bd06cd0443186386da74e308d5
 qbx_garages     5215769ebfbefe218f9ada46a8e0c69d2ace2959
 qbx_vehiclekeys c756e1b24f86e747890af0d9d4ab14d5b0665253
@@ -50,12 +52,14 @@ qbx_scoreboard  15aea78702e19d4c390d40a46a647bdb7326b53e
 qbx_scrapyard   4fdd7e5cbcd375e82231a8a71b39492147e60d4d
 qbx_pawnshop    7fcc2ac0e80d465eb35fe9d1277731951d5b168e
 qbx_recyclejob  f41398fade063da04f379002c5e3544d50a8faf6
+qbx_carwash     02a49af8604546bd80248a14569a4a6edb43f792
+qbx_storerobbery fe573f21011f8a74fbf84507a113fe8f01e03c78
 qbx_hud         deed9dcdd46307506d11a2ca0c6f5ee37043b8b4
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 # ox_inventory needs qbx_vehicles, and the others need ox_inventory.
 NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" }' <<< "$RESOURCES")
-SARE=0.79.0   # the oldest SARE that runs all this
+SARE=0.80.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip
@@ -108,6 +112,7 @@ setr inventory:police ["police", "bcso", "sasp"]
 set inventory:clearstashes ""
 set inventory:versioncheck false
 set qbx:acknowledge true
+setr ox_target:defaults 0
 add_ace group.admin admin allow
 add_ace group.mod mod allow
 add_ace group.support support allow
@@ -226,7 +231,9 @@ cp "$work/recipe/items.lua" "$new/ox_inventory/data/items.lua"
 cp -a "$work/images/images/." "$new/ox_inventory/web/images/"
 cp -a "$new/qbx_core/sare/ox_lib/." "$new/ox_lib/"
 while read -r name ref; do
-    [[ -z $name ]] || get "https://github.com/Qbox-project/$name" "$ref" "$new/$name"
+    owner=Qbox-project
+    [[ $name != ox_* ]] || owner=communityox
+    [[ -z $name ]] || get "https://github.com/$owner/$name" "$ref" "$new/$name"
 done <<< "$RESOURCES"
 cp -a "$new/qbx_core/sare/resources/." "$new/"
 # The city hall in Port Meridian, in place of the one in Los Santos.
@@ -242,6 +249,8 @@ sed -i -E 's/@import url\([^)]*cdnfonts[^)]*\);//' "$hud/styles.css"
 sed -i 's|content: "MPH";|content: "KM/H";|' "$hud/styles.css"
 cat "$new/qbx_core/sare/hud.css" >> "$hud/styles.css"
 grep -q fontawesome-free "$hud/index.html" && grep -q KM/H "$hud/styles.css" || die "qbx_hud's page has changed"
+
+cat "$new/qbx_core/sare/lockpick.css" >> "$new/qbx_storerobbery/html/style.css"
 
 # The hospital: which way 0 looks differs in SARE, and the duty texts were swapped.
 ems=$new/qbx_ambulancejob/client
