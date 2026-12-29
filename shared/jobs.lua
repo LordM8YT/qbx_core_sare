@@ -13,7 +13,7 @@ return {
         },
     },
     ['police'] = {
-        label = 'LSPD',
+        label = 'Meridian Police',
         type = 'leo',
         defaultDuty = true,
         offDutyPay = false,
