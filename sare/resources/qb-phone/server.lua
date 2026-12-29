@@ -257,7 +257,79 @@ end)
 
 createCallback('qb-phone:server:GetPicture', function(_, cb) cb('default') end)
 
--- Calls need voice chat, which SARE does not have yet: see CallContact in the patch.
+-- Calls. The server keeps who talks with whom and puts both in one call channel of
+-- pma-voice, so a player's game cannot answer for someone else.
+
+---@type table<integer, { other: integer, caller: boolean, answered: boolean?, from: { number: string, anonymous: boolean } }> by player
+local calls = {}
+local channel = 0
+
+---@param number any
+---@return integer? source of the player with this number who can take a call
+local function reachable(number)
+    local target = phoneNumber(number) and exports.qbx_core:GetPlayerByPhone(phoneNumber(number))
+    local source = target and target.PlayerData.source
+    return source and exports.ox_inventory:Search(source, 'count', 'phone') > 0 and source or nil
+end
+
+---Hangs up for both.
+---@param source integer who hung up, and knows it already
+---@param gone? boolean they left the server
+local function endCall(source, gone)
+    local call = calls[source]
+    if not call then return end
+    local other = call.other
+    calls[source], calls[other] = nil, nil
+    if call.answered then
+        if not gone then exports['pma-voice']:setPlayerCall(source, 0) end
+        exports['pma-voice']:setPlayerCall(other, 0)
+    elseif not gone or call.caller then
+        TriggerClientEvent('qb-phone:client:AddRecentCall', call.caller and other or source, call.from, os.date('%H:%M'), 'missed')
+    end
+    TriggerClientEvent('qb-phone:client:CancelCall', other)
+end
+
+createCallback('qb-phone:server:GetCallState', function(source, cb, contact)
+    local target = reachable(type(contact) == 'table' and contact.number)
+    cb(target ~= nil and target ~= source and not calls[target] and not calls[source], target ~= nil)
+end)
+
+RegisterNetEvent('qb-phone:server:CallContact', function(contact, _, anonymous)
+    local source = source
+    local _, data = getPlayer(source)
+    local target = reachable(type(contact) == 'table' and contact.number)
+    if not data or not target or target == source or calls[source] or calls[target] or tooSoon(source, 'call', 2) then
+        return TriggerClientEvent('qb-phone:client:CancelCall', source)
+    end
+    anonymous = anonymous == true
+    local from = { number = anonymous and '' or data.charinfo.phone, anonymous = anonymous }
+    calls[source] = { other = target, caller = true, from = from }
+    calls[target] = { other = source, caller = false, from = from }
+    TriggerClientEvent('qb-phone:client:AddRecentCall', source, { number = phoneNumber(contact.number) }, os.date('%H:%M'), 'outgoing')
+    TriggerClientEvent('qb-phone:client:GetCalled', target, from.number, 0, anonymous)
+end)
+
+RegisterNetEvent('qb-phone:server:AnswerCall', function()
+    local source = source
+    local call = calls[source]
+    if not call or call.caller or call.answered then return end
+    call.answered, calls[call.other].answered = true, true
+    channel += 1
+    for _, player in ipairs({ source, call.other }) do
+        exports['pma-voice']:setPlayerCall(player, channel)
+        exports.qbx_core:Notify(player, 'Hold N to speak in the call', 'inform')
+    end
+    TriggerClientEvent('qb-phone:client:AnswerCall', call.other)
+end)
+
+RegisterNetEvent('qb-phone:server:CancelCall', function() endCall(source) end)
+-- The server knows these itself.
+RegisterNetEvent('qb-phone:server:SetCallState', function() end)
+RegisterNetEvent('qb-phone:server:AddRecentCall', function() end)
+AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
+    if calls[source] then TriggerClientEvent('qb-phone:client:CancelCall', source) end
+    endCall(source)
+end)
 
 -- Twitter
 
@@ -513,6 +585,7 @@ exports.qbx_core:CreateUseableItem('phone', function(source)
 end)
 
 AddEventHandler('playerDropped', function()
+    endCall(source, true)
     local prefix = tostring(source)
     for key in pairs(last) do
         if key:match('^%d+') == prefix then last[key] = nil end

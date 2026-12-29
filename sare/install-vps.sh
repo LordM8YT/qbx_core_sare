@@ -61,10 +61,11 @@ qbx_customs     7f769e46b99d5ae2ffa00c76aee51355280b0687
 qbx_diving      d45157b3b244dea42194fe9e35c35fe9f5573b7d
 qbx_hud         deed9dcdd46307506d11a2ca0c6f5ee37043b8b4
 qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
+qbx_radio       adca92617a13b25ec5197ab94751b0f09c86de2a
 "
-# ox_inventory needs qbx_vehicles, and the others need ox_inventory.
-NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" } END { print "qb-phone" }' <<< "$RESOURCES")
-SARE=0.83.0   # the oldest SARE that runs all this
+# ox_inventory needs qbx_vehicles, the others need ox_inventory, and the radio pma-voice.
+NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory"; print "pma-voice" } END { print "qb-phone" }' <<< "$RESOURCES")
+SARE=0.84.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip
@@ -118,6 +119,12 @@ set inventory:clearstashes ""
 set inventory:versioncheck false
 set qbx:acknowledge true
 setr ox_target:defaults 0
+setr voice_use3dAudio true
+setr voice_defaultCycle GRAVE
+setr voice_defaultRadio CAPITAL
+setr voice_defaultRadioVolume 60
+setr voice_defaultCallVolume 80
+setr voice_enableRadioAnim 0
 add_ace group.admin admin allow
 add_ace group.mod mod allow
 add_ace group.support support allow
@@ -240,6 +247,12 @@ while read -r name ref; do
     [[ $name != ox_* ]] || owner=communityox
     [[ -z $name ]] || get "https://github.com/$owner/$name" "$ref" "$new/$name"
 done <<< "$RESOURCES"
+# Voices: whisper, talk or shout, radio and calls. /muteply is in JavaScript, and SARE has /mute.
+get https://github.com/AvarianKnight/pma-voice 6c9d96ed7a02e30912f1a0ce92629bf9afbbca8c "$new/pma-voice"
+sed -i "\\|server/\*\*/\*.js|d" "$new/pma-voice/fxmanifest.lua"
+! grep -q '\.js.$' "$new/pma-voice/fxmanifest.lua" || die "pma-voice has changed"
+sed -i "s/'mm_radio:client:use'/'qbx_radio:client:use'/" "$new/ox_inventory/data/items.lua"
+grep -q "'qbx_radio:client:use'" "$new/ox_inventory/data/items.lua" || die "the radio in Qbox's items has changed"
 # The phone comes from QBCore. The patch is for its page and the player's side; the
 # server side is SARE's own.
 get https://github.com/qbcore-framework/qb-phone 333e8132359b1c50c31c2bc6db8e8a64db6c93f6 "$new/qb-phone"
