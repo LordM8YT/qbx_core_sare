@@ -73,7 +73,7 @@ files {
 
 dependencies {
     '/server:10731',
-    '/sare:0.82',
+    '/sare:0.83',
     '/onesync',
     'ox_lib',
     'oxmysql',
