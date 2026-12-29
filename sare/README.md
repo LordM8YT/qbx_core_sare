@@ -63,7 +63,7 @@ You need SARE 0.83.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_smallresources`, `qbx_diving`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_smallresources`, `qbx_diving`, `qbx_hud`, `qbx_radialmenu`, and the print shop `misprint` with its building in the map too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -126,6 +126,8 @@ the originals.
 | The used car lot at Hollow Creek Airfield | Drive your own car to the marker and press E to put it up for sale, or sell it to the lot at once. Other players see it standing there: walk up to it and press E to buy it. The seller gets the money less a fee, also when offline |
 | Anywhere, in a car | Street races: put a mark on the map (M, right click) more than 500 m away, then `/createrace 50`. Others drive up and press H to join for the same stake, and `/startrace` counts down. The first at the mark takes the pot. `/stoprace` calls it off, `/quitrace` leaves it |
 | Pawn & Loan on Harbor Avenue, the yellow shop | Sell jewellery and electronics, or have it melted to gold bars |
+| Misprint, the print shop at Harbor Avenue and Commerce Avenue | Print shop job, open to everyone: E behind the counter takes an order, and the yellow arrow shows the next machine. $70 to $135 in cash, and a tip for work without mistakes |
+| Behind the bookshelf in Misprint | Money printing. The shelf opens for those who have finished ten orders, and for police on duty. Order paper and ink on the computer, fetch the crate, load the press, wash the sheets, cut them and find a buyer. Somebody may call the police. Prices, chances and the number of police that must be on duty are in `sare/resources/misprint/config/shared.lua` |
 
 If you run out of health you fall and bleed. Press G to call a medic, or wait and hold E to
 wake up in the hospital, without your things. Admins: `/revive 1`, `/kill 1` and `/aheal 1`.
@@ -191,6 +193,8 @@ Also different:
 | `sare/spawn.lua` | Puts a character back where it was |
 | `sare/patches/sky_phone.py` | What the phone does differently here: settings, names, the map and passwords |
 | `sare/resources/sky_phone/source/server/sare.lua` | `/bill`, and the jobs' mails as messages |
+| `sare/resources/misprint/` | The print shop job and the money printing |
+| `sare/world/` | The print shop's building, `place.py` that puts it in Port Meridian or takes it out, and its items |
 | `sare/jail.lua` | The jail behind `exports.qbx_prison` |
 | `sare/weather.lua` | The weather and the clock, for admins |
 | `sare/society.lua` | The accounts of jobs behind `exports['Renewed-Banking']` |

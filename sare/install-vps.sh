@@ -64,7 +64,7 @@ qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 qbx_radio       adca92617a13b25ec5197ab94751b0f09c86de2a
 "
 # ox_inventory needs qbx_vehicles, the others need ox_inventory, and the radio pma-voice.
-NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory"; print "pma-voice" } END { print "sky_phone" }' <<< "$RESOURCES")
+NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory"; print "pma-voice" } END { print "sky_phone"; print "misprint" }' <<< "$RESOURCES")
 SARE=0.86.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
@@ -72,6 +72,7 @@ OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45
 OX_INVENTORY_SUM=fc612a47c71eac8cd8b7564d75ab4453e78e76bd3c4772ccd012e54af7701d1b
 SKY_PHONE=https://github.com/sky-systems/sky_phone/releases/download/1.8.0/sky_phone-1.8.0.zip
 SKY_PHONE_SUM=6906fb455bf9baa00d3aedb1e3eb854c35c73188639afa0bc505487447b62bc6
+WORLD=$DATA/content/sare-rp-meridian   # the map the players get
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 step() { echo; echo "== $*"; }
@@ -200,6 +201,7 @@ if [[ -n $undo ]]; then
     no_auto
     systemctl stop sare
     [[ ! -f $OLD ]] || tar -xzf "$OLD" -C "$DATA" --skip-old-files
+    [[ ! -f $QBX/qbx_core/sare/world/place.py ]] || python3 -I "$QBX/qbx_core/sare/world/place.py" "$WORLD" --remove
     write_cfg off
     start off || { journalctl -u sare -n 40 --no-pager >&2; die "the server did not start"; }
     [[ ! -f $OLD ]] || mv "$OLD" "${OLD%.tar.gz}-$(date +%F-%H%M%S).tar.gz"
@@ -257,6 +259,17 @@ sed -i "\\|server/\*\*/\*.js|d" "$new/pma-voice/fxmanifest.lua"
 ! grep -q '\.js.$' "$new/pma-voice/fxmanifest.lua" || die "pma-voice has changed"
 sed -i "s/'mm_radio:client:use'/'qbx_radio:client:use'/" "$new/ox_inventory/data/items.lua"
 grep -q "'qbx_radio:client:use'" "$new/ox_inventory/data/items.lua" || die "the radio in Qbox's items has changed"
+# The print shop's items, before the last line of the list, and their pictures.
+sed -i '$ { /^}/d }' "$new/ox_inventory/data/items.lua"
+cat "$new/qbx_core/sare/world/items.lua" >> "$new/ox_inventory/data/items.lua"
+cp -a "$new/qbx_core/sare/world/images/." "$new/ox_inventory/web/images/"
+[[ $(tail -n 1 "$new/ox_inventory/data/items.lua") == '}' ]] || die "Qbox's items have changed"
+# Its building, in a copy of the map. The map itself is kept for when this version does not start.
+mkdir "$work/map" "$work/placed"
+cp -p "$WORLD/layout.json" "$WORLD/props.json" "$work/map/" || die "there is no Port Meridian in $WORLD"
+cp -p "$work/map/"* "$work/placed/"
+[[ ! -d $WORLD/misprint ]] || cp -a "$WORLD/misprint" "$work/map/"
+python3 -I "$new/qbx_core/sare/world/place.py" "$work/placed" "$new/qbx_core/sare/world" || die "the print shop does not fit in this map"
 release sky_phone "$SKY_PHONE" "$SKY_PHONE_SUM"
 cp -a "$new/qbx_core/sare/resources/." "$new/"
 python3 -I "$new/qbx_core/sare/patches/sky_phone.py" "$new/sky_phone" || die "Sky Phone has changed"
@@ -337,10 +350,15 @@ chown -R --reference="$DATA/resources" "$DATA/resources/[local]"
 # ox_inventory asks for a version of the original oxmysql. SARE's own says which
 # one it follows since 0.74.0, but a server keeps the scripts it was made with.
 sed -i "s/^version '1\.0\.0'/version '2.7.3'/" "$DATA/resources/[system]/oxmysql/fxmanifest.lua"
+chown -R --reference="$WORLD/layout.json" "$work/placed"
+rm -rf "$WORLD/misprint"
+cp -a "$work/placed/." "$WORLD/"
 write_cfg on
 if ! start on; then
     cat "$work/log" >&2
     systemctl stop sare || true
+    rm -rf "$WORLD/misprint"
+    cp -a "$work/map/." "$WORLD/"
     rm -rf "$QBX"
     [[ ! -d $before ]] || mv "$before" "$QBX"
     cat "$work/before.cfg" > "$CFG"
@@ -381,8 +399,12 @@ if [[ $auto == on ]]; then
 set -euo pipefail
 new=\$(git ls-remote $FORK refs/heads/main | cut -f1)
 [[ \$new =~ ^[0-9a-f]{40}\$ ]] || { echo "No answer from GitHub."; exit 1; }
-# Also not one that did not start last time.
-! grep -qx "\$new" $STATE/installed $STATE/tried || exit 0
+# Also not one that did not start last time. A new map needs its print shop again.
+if grep -qx "\$new" $STATE/installed; then
+    [[ ! -d $WORLD/misprint ]] || exit 0
+elif grep -qx "\$new" $STATE/tried; then
+    exit 0
+fi
 players=\$(journalctl -u sare --since "-30 days" --no-pager -o cat | awk '
     /^Server started/ { n = 0 }
     /^Player .* \([0-9]+\) joined, / { n++ }
