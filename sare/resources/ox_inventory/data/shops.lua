@@ -50,6 +50,22 @@ return {
         },
     },
 
+    PoliceArmoury = {
+        name = 'Police Armoury',
+        groups = shared.police,
+        inventory = {
+            { name = 'handcuffs', price = 0 },
+            { name = 'radio', price = 0 },
+            { name = 'armour', price = 0 },
+            { name = 'bandage', price = 0 },
+            { name = 'empty_evidence_bag', price = 0 },
+            { name = 'repairkit', price = 0 },
+        },
+        locations = {
+            vec3(2472.50, -1801.60, 6.31), -- the armoury, by the tool shelf
+        },
+    },
+
     Medicine = {
         name = 'Medicine Cabinet',
         groups = { ambulance = 0 },

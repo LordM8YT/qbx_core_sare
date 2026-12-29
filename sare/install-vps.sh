@@ -43,6 +43,8 @@ qbx_towjob      091c916f2fb6540b45031f7e95a81f60eaac507e
 qbx_mechanicjob 791cdbf2aa58648915647e35483b74a97984423d
 qbx_medical     731cfad3f9b8b804ca029c877ca812036ee020b6
 qbx_ambulancejob c337edf321e45aa6861ba08a73503a839eaa8b9b
+qbx_police      efe8c5a52c8e8ebce1ab77d6ee2518c06d5c79d5
+qbx_seatbelt    c90bca42334a1825546a27c0386e8330437041a2
 qbx_scoreboard  15aea78702e19d4c390d40a46a647bdb7326b53e
 qbx_scrapyard   4fdd7e5cbcd375e82231a8a71b39492147e60d4d
 qbx_pawnshop    7fcc2ac0e80d465eb35fe9d1277731951d5b168e
@@ -52,7 +54,7 @@ qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 "
 # ox_inventory needs qbx_vehicles, and the others need ox_inventory.
 NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory" }' <<< "$RESOURCES")
-SARE=0.77.0   # the oldest SARE that runs all this
+SARE=0.78.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip
@@ -242,6 +244,14 @@ sed -i '/heading = (heading > 180) and heading - 180 or heading + 180/d' "$ems/h
 sed -i "s/onduty and locale('text.onduty_button') or locale('text.offduty_button')/onduty and locale('text.offduty_button') or locale('text.onduty_button')/" "$ems/job.lua"
 ! grep -q 'heading > 180' "$ems/hospital.lua" && grep -q "onduty and locale('text.offduty_button')" "$ems/job.lua" ||
     die "qbx_ambulancejob has changed"
+
+# Two metres to the middle of a car is too short here: a player beside it is not found.
+police=$new/qbx_police/client
+sed -i 's/lib.getClosestVehicle(coords)/lib.getClosestVehicle(coords, 4.0)/' "$police/interactions.lua" "$police/job.lua"
+# SARE's players stand on their coordinates, GTA V's a metre above the ground.
+sed -i -E 's/, 1, true\)$/, 0.0, true)/; s/, 0\.3\)$/, 0.0)/' "$new/qbx_police/server/objects.lua"
+grep -q 'coords, 4.0' "$police/interactions.lua" && grep -q 'coords, 4.0' "$police/job.lua" &&
+    ! grep -qE ', (1, true|0\.3)\)$' "$new/qbx_police/server/objects.lua" || die "qbx_police has changed"
 
 # It picks 40 different cars, and would look for them forever: Port Meridian has five.
 sed -i 's/while #currentVehicles < 40 do/while #currentVehicles < math.min(40, #config.vehicles) do/' "$new/qbx_scrapyard/server/main.lua"

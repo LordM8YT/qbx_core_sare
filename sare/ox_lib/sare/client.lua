@@ -375,6 +375,12 @@ define('inputDialog', function(heading, rows)
 
     local values = UI.inputDialog(heading, simple)
     dialogOpen = false
+    -- SARE's list answers with text; the script wants the value it gave
+    for i, row in ipairs(values and rows or {}) do
+        for _, option in ipairs(type(row) == 'table' and row.type == 'select' and row.options or {}) do
+            if type(option) == 'table' and tostring(option.value) == tostring(values[i]) then values[i] = option.value end
+        end
+    end
     return values
 end)
 
