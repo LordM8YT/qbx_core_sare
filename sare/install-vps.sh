@@ -64,12 +64,14 @@ qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 qbx_radio       adca92617a13b25ec5197ab94751b0f09c86de2a
 "
 # ox_inventory needs qbx_vehicles, the others need ox_inventory, and the radio pma-voice.
-NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory"; print "pma-voice" } END { print "qb-phone" }' <<< "$RESOURCES")
-SARE=0.84.0   # the oldest SARE that runs all this
+NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory"; print "pma-voice" } END { print "sky_phone" }' <<< "$RESOURCES")
+SARE=0.85.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip
 OX_INVENTORY_SUM=fc612a47c71eac8cd8b7564d75ab4453e78e76bd3c4772ccd012e54af7701d1b
+SKY_PHONE=https://github.com/sky-systems/sky_phone/releases/download/1.8.0/sky_phone-1.8.0.zip
+SKY_PHONE_SUM=6906fb455bf9baa00d3aedb1e3eb854c35c73188639afa0bc505487447b62bc6
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 step() { echo; echo "== $*"; }
@@ -130,6 +132,8 @@ add_ace group.mod mod allow
 add_ace group.support support allow
 add_principal group.admin group.mod
 add_principal group.mod group.support
+add_ace resource.sky_phone command.add_ace allow
+add_ace resource.sky_phone command.remove_ace allow
 ensure sare-rp-map
 ensure oxmysql
 ensure ox_lib
@@ -253,11 +257,9 @@ sed -i "\\|server/\*\*/\*.js|d" "$new/pma-voice/fxmanifest.lua"
 ! grep -q '\.js.$' "$new/pma-voice/fxmanifest.lua" || die "pma-voice has changed"
 sed -i "s/'mm_radio:client:use'/'qbx_radio:client:use'/" "$new/ox_inventory/data/items.lua"
 grep -q "'qbx_radio:client:use'" "$new/ox_inventory/data/items.lua" || die "the radio in Qbox's items has changed"
-# The phone comes from QBCore. The patch is for its page and the player's side; the
-# server side is SARE's own.
-get https://github.com/qbcore-framework/qb-phone 333e8132359b1c50c31c2bc6db8e8a64db6c93f6 "$new/qb-phone"
-git -C "$new/qb-phone" apply "$new/qbx_core/sare/patches/qb-phone.patch" && grep -q "SARE has no camera" "$new/qb-phone/client.lua" || die "qb-phone has changed"
+release sky_phone "$SKY_PHONE" "$SKY_PHONE_SUM"
 cp -a "$new/qbx_core/sare/resources/." "$new/"
+python3 -I "$new/qbx_core/sare/patches/sky_phone.py" "$new/sky_phone" || die "Sky Phone has changed"
 # The city hall in Port Meridian, in place of the one in Los Santos.
 sed -i 's/vec3(-265.0, -963.6, 31.2)/vec3(2660.0, -1541.1, 10.34)/' "$new/qbx_cityhall/config/shared.lua"
 sed -i 's/vec4(-262.79, -964.18, 30.22, 181.71)/vec4(2660.0, -1541.1, 10.34, 0.0)/' "$new/qbx_cityhall/config/client.lua"

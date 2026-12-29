@@ -134,17 +134,18 @@ A sentence is in minutes and is served in the cells of the police station. It on
 the player is on the server, and at the end they stand outside the door. `/unjail 2` lets
 somebody out before that (`sare/jail.lua`).
 
-F1 opens the phone, if you have one: new characters do, and shops sell them. It has contacts, messages
-with your position, mail from the jobs, Twitter, adverts, your cars and where they are, who is on duty, and
-the bank: transfers, and bills that police, medics, mechanics and drivers send with `/bill 2 250 reason`.
-Call somebody from Contacts. The phone goes away when they answer: hold N to speak, and F1 brings it back to hang up.
+F1 opens the phone, if you have one: new characters do, and shops sell them. It is [Sky Phone](https://github.com/sky-systems/sky_phone),
+with calls, messages, a map of Port Meridian, the bank, your cars, rides, music, games and an App Store for the rest.
+The jobs write to it as messages. Police, medics, mechanics and drivers send bills with `/bill 2 250 reason`, which are paid
+in the Billing app. To get calls to 911, an officer turns on "take calls" in the Companies app. Hold N to speak in a call.
+Admins look after phones with `/phonepanel`.
 
 Hold N to talk to those near you. The key above Tab changes between whispering (3 m), talking (7 m) and
 shouting (15 m). A radio, from a shop, talks to everybody on the same channel: use it, press the right knob,
 type a channel and press Enter, then hold Caps Lock to speak. Channels 1 to 10 are for police and medics on duty.
 
 Fines and hospital bills go to the job's account, which the boss sees with `/society`
-(`sare/society.lua`). There is no other bank screen yet.
+(`sare/society.lua`). Players have the Banking app.
 
 City Hall gives out the jobs. Z opens the action menu, L locks and unlocks your car, and I opens
 the HUD's settings. Home shows how many are playing. F2 shows
@@ -154,7 +155,7 @@ menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and 
 
 | Works | Does not work |
 | --- | --- |
-| `exports.qbx_core`, `exports['qb-core']:GetCoreObject()` for scripts made for QBCore, player data, groups | Phones with a server in JavaScript, such as NPWD, or in locked files |
+| `exports.qbx_core`, `exports['qb-core']:GetCoreObject()` for scripts made for QBCore, player data, groups | Scripts with a server in JavaScript, such as NPWD, or in locked files |
 | `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, the radial menu, input dialogs, progress bars and skill checks, drawn by ox_lib's own web page as in FiveM | Icons and pictures from other sites, if the player has no connection to them |
 | `ox_inventory`, with all its exports: items, shops, stashes, drops, boots and glove boxes | Weapons as items |
 | `MySQL.query`, `insert`, `update`, `prepare`, `transaction` | SQL that SQLite does not have; see SARE's `docs/database.md` |
@@ -168,8 +169,9 @@ Also different:
 
 - `ox_target`: the eye finds places, cars and people. Doors and boots of cars do not open yet.
 - `ox_fuel`: there is no petrol can, because SARE has no weapons as items yet. `qbx_carwash`: a car's dirt is counted, but not drawn.
-- `qb-phone`: it comes from QBCore. Its server side is written again (`sare/resources/qb-phone/server.lua`), because
-  the original believes what a player's game says about money and messages. It has no camera, pictures, crypto, houses or police app.
+- `sky_phone`: the camera cannot take pictures, because SARE cannot give a page the picture of the game. English only. A phone is
+  not seen in the hand, and there are no phone boxes, masts, robotaxi or cars that are driven to you: those are GTA V's models
+  and animations. Passwords are kept as argon2id. Its companies, logos and places are Port Meridian's (`sare/patches/sky_phone.py`).
 - `pma-voice` and `qbx_radio`: without `/muteply` (use `/mute`), listening in as a spectator and animations. Players do
   not have the radio in their hand.
 - `qbx_smallresources`: only food, drinks, drugs, lock picks and tackling. Most of the rest turns off things GTA V has and SARE does not.
@@ -187,7 +189,8 @@ Also different:
 | `sare/natives.lua`, `sare/client-natives.lua` | Stand-ins for FiveM functions SARE does not have |
 | `sare/character.lua` | Character menu, in place of `client/character.lua` |
 | `sare/spawn.lua` | Puts a character back where it was |
-| `sare/patches/qb-phone.patch` | What the phone's page and the player's side do differently |
+| `sare/patches/sky_phone.py` | What the phone does differently here: settings, names, the map and passwords |
+| `sare/resources/sky_phone/source/server/sare.lua` | `/bill`, and the jobs' mails as messages |
 | `sare/jail.lua` | The jail behind `exports.qbx_prison` |
 | `sare/weather.lua` | The weather and the clock, for admins |
 | `sare/society.lua` | The accounts of jobs behind `exports['Renewed-Banking']` |
