@@ -1,0 +1,561 @@
+diff --git a/client.lua b/client.lua
+index 18674fa..775df84 100644
+--- a/client.lua
++++ b/client.lua
+@@ -1,10 +1,7 @@
+-local QBCore = exports['qb-core']:GetCoreObject({ 'Functions' })
+-local sharedVehicles = exports['qb-core']:GetShared('Vehicles')
++local QBCore = exports['qb-core']:GetCoreObject()
+ local PlayerJob = {}
+ local patt = '[?!@#]'
+ local frontCam = false
+-local phoneProp = 0
+-local phoneModel = `prop_npc_phone_02`
+ PhoneData = {
+     MetaData = {},
+     isOpen = false,
+@@ -51,28 +48,9 @@ local function CheckAnimLoop()
+     end)
+ end
+ 
+-function newPhoneProp()
+-    deletePhone()
+-    RequestModel(phoneModel)
+-    while not HasModelLoaded(phoneModel) do
+-        Wait(1)
+-    end
+-    phoneProp = CreateObject(phoneModel, 1.0, 1.0, 1.0, 1, 1, 0)
+-
+-    local bone = GetPedBoneIndex(PlayerPedId(), 28422)
+-    if phoneModel == `prop_cs_phone_01` then
+-        AttachEntityToEntity(phoneProp, PlayerPedId(), bone, 0.0, 0.0, 0.0, 50.0, 320.0, 50.0, 1, 1, 0, 0, 2, 1)
+-    else
+-        AttachEntityToEntity(phoneProp, PlayerPedId(), bone, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1, 1, 0, 0, 2, 1)
+-    end
+-end
+-
+-function deletePhone()
+-    if phoneProp ~= 0 then
+-        DeleteObject(phoneProp)
+-        phoneProp = 0
+-    end
+-end
++-- SARE cannot put an object in a player's hand yet.
++function newPhoneProp() end
++function deletePhone() end
+ 
+ function DoPhoneAnimation(anim)
+     local ped = PlayerPedId()
+@@ -193,20 +171,6 @@ local function ReorganizeChats(key)
+     PhoneData.Chats = ReorganizedChats
+ end
+ 
+-local function findVehFromPlateAndLocate(plate)
+-    local gameVehicles = QBCore.Functions.GetVehicles()
+-    for i = 1, #gameVehicles do
+-        local vehicle = gameVehicles[i]
+-        if DoesEntityExist(vehicle) then
+-            if QBCore.Functions.GetPlate(vehicle) == plate then
+-                local vehCoords = GetEntityCoords(vehicle)
+-                SetNewWaypoint(vehCoords.x, vehCoords.y)
+-                return true
+-            end
+-        end
+-    end
+-end
+-
+ local function DisableDisplayControlActions()
+     DisableControlAction(0, 1, true)   -- disable mouse look
+     DisableControlAction(0, 2, true)   -- disable mouse look
+@@ -523,6 +487,11 @@ end)
+ 
+ RegisterKeyMapping('phone', 'Open Phone', 'keyboard', Config.OpenPhone)
+ 
++-- Using the phone in the inventory
++RegisterNetEvent('qb-phone:client:Use', function()
++    ExecuteCommand('phone')
++end)
++
+ -- NUI Callbacks
+ 
+ RegisterNUICallback('CancelOutgoingCall', function(_, cb)
+@@ -631,11 +600,7 @@ RegisterNUICallback('GetMails', function(_, cb)
+ end)
+ 
+ RegisterNUICallback('GetWhatsappChat', function(data, cb)
+-    if PhoneData.Chats[data.phone] ~= nil then
+-        cb(PhoneData.Chats[data.phone])
+-    else
+-        cb(false)
+-    end
++    cb(PhoneData.Chats[GetKeyByNumber(data.phone) or 0] or false)
+ end)
+ 
+ RegisterNUICallback('GetProfilePicture', function(data, cb)
+@@ -718,7 +683,6 @@ RegisterNUICallback('PayInvoice', function(data, cb)
+     QBCore.Functions.TriggerCallback('qb-phone:server:PayInvoice', function(resp)
+         cb(resp)
+     end, society, amount, invoiceId, senderCitizenId)
+-    TriggerServerEvent('qb-phone:server:BillingEmail', data, true)
+ end)
+ 
+ RegisterNUICallback('DeclineInvoice', function(data, cb)
+@@ -728,7 +692,6 @@ RegisterNUICallback('DeclineInvoice', function(data, cb)
+     QBCore.Functions.TriggerCallback('qb-phone:server:DeclineInvoice', function(resp)
+         cb(resp)
+     end, society, amount, invoiceId)
+-    TriggerServerEvent('qb-phone:server:BillingEmail', data, false)
+ end)
+ 
+ RegisterNUICallback('EditContact', function(data, cb)
+@@ -772,71 +735,10 @@ RegisterNUICallback('UpdateProfilePicture', function(data, cb)
+     cb('ok')
+ end)
+ 
++-- The server finds the hashtags and the players that are mentioned.
+ RegisterNUICallback('PostNewTweet', function(data, cb)
+-    local TweetMessage = {
+-        firstName = PhoneData.PlayerData.charinfo.firstname,
+-        lastName = PhoneData.PlayerData.charinfo.lastname,
+-        citizenid = PhoneData.PlayerData.citizenid,
+-        message = escape_str(data.Message),
+-        time = data.Date,
+-        tweetId = GenerateTweetId(),
+-        picture = data.Picture,
+-        url = data.url
+-    }
+-
+-    local TwitterMessage = data.Message
+-    local MentionTag = TwitterMessage:split('@')
+-    local Hashtag = TwitterMessage:split('#')
+-    if #Hashtag <= 3 then
+-        for i = 2, #Hashtag, 1 do
+-            local Handle = Hashtag[i]:split(' ')[1]
+-            if Handle ~= nil or Handle ~= '' then
+-                local InvalidSymbol = string.match(Handle, patt)
+-                if InvalidSymbol then
+-                    Handle = Handle:gsub('%' .. InvalidSymbol, '')
+-                end
+-                TriggerServerEvent('qb-phone:server:UpdateHashtags', Handle, TweetMessage)
+-            end
+-        end
+-
+-        for i = 2, #MentionTag, 1 do
+-            local Handle = MentionTag[i]:split(' ')[1]
+-            if Handle ~= nil or Handle ~= '' then
+-                local Fullname = Handle:split('_')
+-                local Firstname = Fullname[1]
+-                table.remove(Fullname, 1)
+-                local Lastname = table.concat(Fullname, ' ')
+-
+-                if (Firstname ~= nil and Firstname ~= '') and (Lastname ~= nil and Lastname ~= '') then
+-                    if Firstname ~= PhoneData.PlayerData.charinfo.firstname and Lastname ~= PhoneData.PlayerData.charinfo.lastname then
+-                        TriggerServerEvent('qb-phone:server:MentionedPlayer', Firstname, Lastname, TweetMessage)
+-                    end
+-                end
+-            end
+-        end
+-
+-        PhoneData.Tweets[#PhoneData.Tweets + 1] = TweetMessage
+-        Wait(100)
+-        cb(PhoneData.Tweets)
+-
+-        TriggerServerEvent('qb-phone:server:UpdateTweets', PhoneData.Tweets, TweetMessage)
+-    else
+-        SendNUIMessage({
+-            action = 'PhoneNotification',
+-            PhoneNotify = {
+-                title = 'Twitter',
+-                text = 'Invalid Tweet',
+-                icon = 'fab fa-twitter',
+-                color = '#1DA1F2',
+-                timeout = 1000,
+-            },
+-        })
+-    end
+-end)
+-
+-RegisterNUICallback('DeleteTweet', function(data, cb)
+-    TriggerServerEvent('qb-phone:server:DeleteTweet', data.id)
+-    cb('ok')
++    TriggerServerEvent('qb-phone:server:PostTweet', data.Message)
++    cb(PhoneData.Tweets)
+ end)
+ 
+ RegisterNUICallback('GetMentionedTweets', function(_, cb)
+@@ -908,13 +810,15 @@ end)
+ 
+ 
+ RegisterNUICallback('track-vehicle', function(data, cb)
+-    local veh = data.veh
+-    if findVehFromPlateAndLocate(veh.plate) then
+-        QBCore.Functions.Notify('Your vehicle has been marked', 'success')
+-    else
+-        QBCore.Functions.Notify('This vehicle cannot be located', 'error')
+-    end
+     cb('ok')
++    QBCore.Functions.TriggerCallback('qb-phone:server:FindVehicle', function(coords)
++        if coords then
++            SetNewWaypoint(coords.x, coords.y)
++            QBCore.Functions.Notify('Your vehicle has been marked', 'success')
++        else
++            QBCore.Functions.Notify('This vehicle cannot be located', 'error')
++        end
++    end, data.veh.plate)
+ end)
+ 
+ RegisterNUICallback('DeleteContact', function(data, cb)
+@@ -1269,246 +1173,32 @@ RegisterNUICallback('GetWhatsappChats', function(_, cb)
+     end, PhoneData.Chats)
+ end)
+ 
+-RegisterNUICallback('CallContact', function(data, cb)
+-    QBCore.Functions.TriggerCallback('qb-phone:server:GetCallState', function(CanCall, IsOnline, _)
+-        local status = {
+-            CanCall = CanCall,
+-            IsOnline = IsOnline,
+-            InCall = PhoneData.CallData.InCall,
+-        }
+-        cb(status)
+-        if CanCall and not status.InCall and (data.ContactData.number ~= PhoneData.PlayerData.charinfo.phone) then
+-            CallContact(data.ContactData, data.Anonymous)
+-        end
+-    end, data.ContactData)
++-- Calls need voice chat, which SARE does not have yet.
++RegisterNUICallback('CallContact', function(_, cb)
++    cb({ CanCall = false, IsOnline = true, InCall = false })
+ end)
+ 
++-- The server writes the message on both phones and answers with this side of it.
+ RegisterNUICallback('SendMessage', function(data, cb)
+-    local ChatMessage = data.ChatMessage
+-    local ChatDate = data.ChatDate
+-    local ChatNumber = data.ChatNumber
+-    local ChatTime = data.ChatTime
+-    local ChatType = data.ChatType
+-    local Ped = PlayerPedId()
+-    local Pos = GetEntityCoords(Ped)
+-    local NumberKey = GetKeyByNumber(ChatNumber)
+-    local ChatKey = GetKeyByDate(NumberKey, ChatDate)
+-    if PhoneData.Chats[NumberKey] ~= nil then
+-        if (PhoneData.Chats[NumberKey].messages == nil) then
+-            PhoneData.Chats[NumberKey].messages = {}
+-        end
+-        if PhoneData.Chats[NumberKey].messages[ChatKey] ~= nil then
+-            if ChatType == 'message' then
+-                PhoneData.Chats[NumberKey].messages[ChatKey].messages[#PhoneData.Chats[NumberKey].messages[ChatKey].messages + 1] = {
+-                    message = ChatMessage,
+-                    time = ChatTime,
+-                    sender = PhoneData.PlayerData.citizenid,
+-                    type = ChatType,
+-                    data = {},
+-                }
+-            elseif ChatType == 'location' then
+-                PhoneData.Chats[NumberKey].messages[ChatKey].messages[#PhoneData.Chats[NumberKey].messages[ChatKey].messages + 1] = {
+-                    message = 'Shared Location',
+-                    time = ChatTime,
+-                    sender = PhoneData.PlayerData.citizenid,
+-                    type = ChatType,
+-                    data = {
+-                        x = Pos.x,
+-                        y = Pos.y,
+-                    },
+-                }
+-            elseif ChatType == 'picture' then
+-                PhoneData.Chats[NumberKey].messages[ChatKey].messages[#PhoneData.Chats[NumberKey].messages[ChatKey].messages + 1] = {
+-                    message = 'Photo',
+-                    time = ChatTime,
+-                    sender = PhoneData.PlayerData.citizenid,
+-                    type = ChatType,
+-                    data = {
+-                        url = data.url
+-                    },
+-                }
+-            end
+-            TriggerServerEvent('qb-phone:server:UpdateMessages', PhoneData.Chats[NumberKey].messages, ChatNumber, false)
+-            NumberKey = GetKeyByNumber(ChatNumber)
+-            ReorganizeChats(NumberKey)
+-        else
+-            PhoneData.Chats[NumberKey].messages[#PhoneData.Chats[NumberKey].messages + 1] = {
+-                date = ChatDate,
+-                messages = {},
+-            }
+-            ChatKey = GetKeyByDate(NumberKey, ChatDate)
+-            if ChatType == 'message' then
+-                PhoneData.Chats[NumberKey].messages[ChatKey].messages[#PhoneData.Chats[NumberKey].messages[ChatKey].messages + 1] = {
+-                    message = ChatMessage,
+-                    time = ChatTime,
+-                    sender = PhoneData.PlayerData.citizenid,
+-                    type = ChatType,
+-                    data = {},
+-                }
+-            elseif ChatType == 'location' then
+-                PhoneData.Chats[NumberKey].messages[ChatDate].messages[#PhoneData.Chats[NumberKey].messages[ChatDate].messages + 1] = {
+-                    message = 'Shared Location',
+-                    time = ChatTime,
+-                    sender = PhoneData.PlayerData.citizenid,
+-                    type = ChatType,
+-                    data = {
+-                        x = Pos.x,
+-                        y = Pos.y,
+-                    },
+-                }
+-            elseif ChatType == 'picture' then
+-                PhoneData.Chats[NumberKey].messages[ChatKey].messages[#PhoneData.Chats[NumberKey].messages[ChatKey].messages + 1] = {
+-                    message = 'Photo',
+-                    time = ChatTime,
+-                    sender = PhoneData.PlayerData.citizenid,
+-                    type = ChatType,
+-                    data = {
+-                        url = data.url
+-                    },
+-                }
+-            end
+-            TriggerServerEvent('qb-phone:server:UpdateMessages', PhoneData.Chats[NumberKey].messages, ChatNumber, true)
+-            NumberKey = GetKeyByNumber(ChatNumber)
+-            ReorganizeChats(NumberKey)
+-        end
+-    else
+-        PhoneData.Chats[#PhoneData.Chats + 1] = {
+-            name = IsNumberInContacts(ChatNumber),
+-            number = ChatNumber,
+-            messages = {},
+-        }
+-        NumberKey = GetKeyByNumber(ChatNumber)
+-        PhoneData.Chats[NumberKey].messages[#PhoneData.Chats[NumberKey].messages + 1] = {
+-            date = ChatDate,
+-            messages = {},
+-        }
+-        ChatKey = GetKeyByDate(NumberKey, ChatDate)
+-        if ChatType == 'message' then
+-            PhoneData.Chats[NumberKey].messages[ChatKey].messages[#PhoneData.Chats[NumberKey].messages[ChatKey].messages + 1] = {
+-                message = ChatMessage,
+-                time = ChatTime,
+-                sender = PhoneData.PlayerData.citizenid,
+-                type = ChatType,
+-                data = {},
+-            }
+-        elseif ChatType == 'location' then
+-            PhoneData.Chats[NumberKey].messages[ChatKey].messages[#PhoneData.Chats[NumberKey].messages[ChatKey].messages + 1] = {
+-                message = 'Shared Location',
+-                time = ChatTime,
+-                sender = PhoneData.PlayerData.citizenid,
+-                type = ChatType,
+-                data = {
+-                    x = Pos.x,
+-                    y = Pos.y,
+-                },
+-            }
+-        elseif ChatType == 'picture' then
+-            PhoneData.Chats[NumberKey].messages[ChatKey].messages[#PhoneData.Chats[NumberKey].messages[ChatKey].messages + 1] = {
+-                message = 'Photo',
+-                time = ChatTime,
+-                sender = PhoneData.PlayerData.citizenid,
+-                type = ChatType,
+-                data = {
+-                    url = data.url
+-                },
+-            }
+-        end
+-        TriggerServerEvent('qb-phone:server:UpdateMessages', PhoneData.Chats[NumberKey].messages, ChatNumber, true)
+-        NumberKey = GetKeyByNumber(ChatNumber)
+-        ReorganizeChats(NumberKey)
+-    end
+-
+-    QBCore.Functions.TriggerCallback('qb-phone:server:GetContactPicture', function(Chat)
+-        SendNUIMessage({
+-            action = 'UpdateChat',
+-            chatData = Chat,
+-            chatNumber = ChatNumber,
+-        })
+-    end, PhoneData.Chats[GetKeyByNumber(ChatNumber)])
+     cb('ok')
++    local number = data.ChatNumber
++    QBCore.Functions.TriggerCallback('qb-phone:server:SendMessage', function(messages)
++        if not messages then return end
++        local key = GetKeyByNumber(number)
++        local chat = key and PhoneData.Chats[key] or { name = IsNumberInContacts(number), number = number, picture = 'default' }
++        chat.messages = messages
++        PhoneData.Chats[key or #PhoneData.Chats + 1] = chat
++        ReorganizeChats(GetKeyByNumber(number))
++        SendNUIMessage({ action = 'UpdateChat', chatData = chat, chatNumber = number, Chats = PhoneData.Chats })
++    end, data)
+ end)
+ 
+-local function SaveToInternalGallery()
+-    BeginTakeHighQualityPhoto()
+-    SaveHighQualityPhoto(0)
+-    FreeMemoryForHighQualityPhoto()
+-end
+-
++-- SARE has no camera that saves pictures yet.
+ RegisterNUICallback('TakePhoto', function(_, cb)
+-    SetNuiFocus(false, false)
+-    CreateMobilePhone(1)
+-    CellCamActivate(true, true)
+-    local takePhoto = true
+-    while takePhoto do
+-        if IsControlJustPressed(1, 27) then -- Toogle Mode
+-            frontCam = not frontCam
+-            CellFrontCamActivate(frontCam)
+-        elseif IsControlJustPressed(1, 177) then -- CANCEL
+-            DestroyMobilePhone()
+-            CellCamActivate(false, false)
+-            cb(json.encode({ url = nil }))
+-            break
+-        elseif IsControlJustPressed(1, 176) then -- TAKE.. PIC
+-            if Config.Fivemerr == true then
+-                -- Fivemerr uploads via the server using screenshot-basic to further guard your API key.
+-                return QBCore.Functions.TriggerCallback('qb-phone:server:UploadToFivemerr', function(fivemerrData)
+-                    if fivemerrData == nil then
+-                        DestroyMobilePhone()
+-                        CellCamActivate(false, false)
+-                        return
+-                    end
+-
+-                    SaveToInternalGallery()
+-                    local imageData = json.decode(fivemerrData)
+-                    DestroyMobilePhone()
+-                    CellCamActivate(false, false)
+-                    TriggerServerEvent('qb-phone:server:addImageToGallery', imageData.url)
+-                    Wait(400)
+-                    TriggerServerEvent('qb-phone:server:getImageFromGallery')
+-                    cb(json.encode(imageData.url))
+-                end)
+-            end
+-
+-            QBCore.Functions.TriggerCallback('qb-phone:server:GetWebhook', function(hook)
+-                if not hook then
+-                    QBCore.Functions.Notify('Camera not setup', 'error')
+-                    return
+-                end
+-
+-                exports['screenshot-basic']:requestScreenshotUpload(tostring(hook), 'files[]', function(data)
+-                    SaveToInternalGallery()
+-                    local image = json.decode(data)
+-                    DestroyMobilePhone()
+-                    CellCamActivate(false, false)
+-                    TriggerServerEvent('qb-phone:server:addImageToGallery', image.attachments[1].proxy_url)
+-                    Wait(400)
+-                    TriggerServerEvent('qb-phone:server:getImageFromGallery')
+-                    cb(json.encode(image.attachments[1].proxy_url))
+-                    takePhoto = false
+-                end)
+-            end)
+-        end
+-        HideHudComponentThisFrame(7)
+-        HideHudComponentThisFrame(8)
+-        HideHudComponentThisFrame(9)
+-        HideHudComponentThisFrame(6)
+-        HideHudComponentThisFrame(19)
+-        HideHudAndRadarThisFrame()
+-        EnableAllControlActions(0)
+-        Wait(0)
+-    end
+-    Wait(1000)
+-    OpenPhone()
++    QBCore.Functions.Notify("The camera doesn't work yet", 'error')
++    cb(false)
+ end)
+ 
+-RegisterCommand('ping', function(_, args)
+-    if not args[1] then
+-        QBCore.Functions.Notify('You need to input a Player ID', 'error')
+-    else
+-        TriggerServerEvent('qb-phone:server:sendPing', args[1])
+-    end
+-end, false)
+-
+ -- Handler Events
+ 
+ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+@@ -1588,6 +1278,7 @@ RegisterNetEvent('qb-phone:client:UpdateTweets', function(src, Tweets, NewTweetD
+     PhoneData.Tweets = Tweets
+     local MyPlayerId = PhoneData.PlayerData.source
+     if not delete then -- New Tweet
++        SendNUIMessage({ action = 'UpdateTweets', Tweets = PhoneData.Tweets })
+         if src ~= MyPlayerId then
+             SendNUIMessage({
+                 action = 'PhoneNotification',
+@@ -1598,10 +1289,6 @@ RegisterNetEvent('qb-phone:client:UpdateTweets', function(src, Tweets, NewTweetD
+                     color = '#1DA1F2',
+                 },
+             })
+-            SendNUIMessage({
+-                action = 'UpdateTweets',
+-                Tweets = PhoneData.Tweets
+-            })
+         else
+             SendNUIMessage({
+                 action = 'PhoneNotification',
+diff --git a/config.lua b/config.lua
+index 1160fbe..2ab46a7 100644
+--- a/config.lua
++++ b/config.lua
+@@ -5,7 +5,7 @@ Config.BillingCommissions = { -- This is a percentage (0.10) == 10%
+ Config.TweetDuration = 12 -- How many hours to load tweets (12 will load the past 12 hours of tweets)
+ Config.RepeatTimeout = 2000
+ Config.CallRepeats = 10
+-Config.OpenPhone = 'M'
++Config.OpenPhone = 'F1' -- as Qbox's own phone, and M is the map
+ 
+ -- Set this to true if you wish to use Fivemerr (https://fivemerr.com/) for media uploads.
+ -- Ensure to add your API key to server/main.lua
+diff --git a/html/css/main.css b/html/css/main.css
+index b1ffd04..7b5da2d 100644
+--- a/html/css/main.css
++++ b/html/css/main.css
+@@ -524,4 +524,7 @@ body {
+     left: 0;
+     right: 0;
+     bottom: 0;
+-}
+\ No newline at end of file
++}
++/* SARE: no camera, and pictures from other sites do not show in its pages. */
++#take-pic, #tweet-new-url, #new-advert-photo, #advert-new-url, #send-image,
++[data-background="custom-background"], [data-profilepicture="custom-profilepicture"] { display: none !important; }
+diff --git a/html/js/lawyers.js b/html/js/lawyers.js
+index 0c56e06..1b9ba73 100644
+--- a/html/js/lawyers.js
++++ b/html/js/lawyers.js
+@@ -181,7 +181,7 @@ $(document).on('click', '.lawyer-list-call', function(e){
+                         QB.Phone.Notifications.Add("fas fa-phone", "Phone", "You are already connected to a call!");
+                     }
+                 } else {
+-                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is already in a call");
++                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "Calls don't work yet. Send a message instead");
+                 }
+             } else {
+                 QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is not available!");
+diff --git a/html/js/phone.js b/html/js/phone.js
+index 01ecae4..8130847 100644
+--- a/html/js/phone.js
++++ b/html/js/phone.js
+@@ -123,7 +123,7 @@ $(document).on('click', '.phone-recent-call', function(e){
+                         QB.Phone.Notifications.Add("fas fa-phone", "Phone", "You're already in a call!");
+                     }
+                 } else {
+-                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is busy!");
++                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "Calls don't work yet. Send a message instead");
+                 }
+             } else {
+                 QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is not available!");
+@@ -172,7 +172,7 @@ $(document).on('click', ".phone-keypad-key-call", function(e){
+                         QB.Phone.Notifications.Add("fas fa-phone", "Phone", "You're already in a call!");
+                     }
+                 } else {
+-                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is busy!");
++                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "Calls don't work yet. Send a message instead");
+                 }
+             } else {
+                 QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is not available!");
+@@ -513,7 +513,7 @@ SetupCall = function(cData) {
+                         QB.Phone.Notifications.Add("fas fa-phone", "Phone", "You're already in a call!");
+                     }
+                 } else {
+-                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is in a call!");
++                    QB.Phone.Notifications.Add("fas fa-phone", "Phone", "Calls don't work yet. Send a message instead");
+                 }
+             } else {
+                 QB.Phone.Notifications.Add("fas fa-phone", "Phone", "This person is not available!");

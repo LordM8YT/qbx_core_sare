@@ -37,7 +37,7 @@ You need SARE 0.83.0 or newer, both the server and the game.
    set sv_respawnTime 0
    setr inventory:framework qbx
    setr inventory:weight 85000
-   setr inventory:keys ["TAB", "K", "F1"]
+   setr inventory:keys ["TAB", "K", "F2"]
    set inventory:clearstashes ""
 
    ensure mapmanager
@@ -134,18 +134,22 @@ A sentence is in minutes and is served in the cells of the police station. It on
 the player is on the server, and at the end they stand outside the door. `/unjail 2` lets
 somebody out before that (`sare/jail.lua`).
 
+F1 opens the phone, if you have one: new characters do, and shops sell them. It has contacts, messages
+with your position, mail from the jobs, Twitter, adverts, your cars and where they are, who is on duty, and
+the bank: transfers, and bills that police, medics, mechanics and drivers send with `/bill 2 250 reason`.
+
 Fines and hospital bills go to the job's account, which the boss sees with `/society`
-(`sare/society.lua`). There is no bank screen yet.
+(`sare/society.lua`). There is no other bank screen yet.
 
 City Hall gives out the jobs. Z opens the action menu, L locks and unlocks your car, and I opens
-the HUD's settings. Home shows how many are playing. Mail that Qbox sends to a phone
-shows on the screen (`sare/mail.lua`), because no phone runs yet. The HUD shows hunger, thirst, voice, speed and fuel, and a compass with
+the HUD's settings. Home shows how many are playing. F2 shows
+the items on the number keys. The HUD shows health, hunger, thirst, voice, speed and fuel, and a compass with
 street names (`sare/streets.lua`) in a car. B fastens the seat belt: without it a crash throws you out of the car, and with it you cannot get out. Players can choose other keys under Controls in the
 menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and their prices are in `sare/vehicles.lua`.
 
 | Works | Does not work |
 | --- | --- |
-| `exports.qbx_core`, `exports['qb-core']:GetCoreObject()` for scripts made for QBCore, player data, groups | Phones: their web pages show, but the scripts need more functions |
+| `exports.qbx_core`, `exports['qb-core']:GetCoreObject()` for scripts made for QBCore, player data, groups | Phones with a server in JavaScript, such as NPWD, or in locked files |
 | `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, the radial menu, input dialogs, progress bars and skill checks, drawn by ox_lib's own web page as in FiveM | Icons and pictures from other sites, if the player has no connection to them |
 | `ox_inventory`, with all its exports: items, shops, stashes, drops, boots and glove boxes | Weapons as items |
 | `MySQL.query`, `insert`, `update`, `prepare`, `transaction` | SQL that SQLite does not have; see SARE's `docs/database.md` |
@@ -159,6 +163,9 @@ Also different:
 
 - `ox_target`: the eye finds places, cars and people. Doors and boots of cars do not open yet.
 - `ox_fuel`: there is no petrol can, because SARE has no weapons as items yet. `qbx_carwash`: a car's dirt is counted, but not drawn.
+- `qb-phone`: it comes from QBCore. Its server side is written again (`sare/resources/qb-phone/server.lua`), because
+  the original believes what a player's game says about money and messages. There are no calls, because SARE has no
+  voice chat yet, and no camera, pictures, crypto, houses or police app.
 - `qbx_smallresources`: only food, drinks, drugs, lock picks and tackling. Most of the rest turns off things GTA V has and SARE does not.
 - `qbx_diving`: swimmers stay at the surface, so corals are picked from it, off Palm Shore, and no diving gear is needed.
 - `qbx_customs`: a bay in the yard of Torque & Sons sells paint, engine, brakes, gearbox and turbo. One paint covers the whole car. There is no neon, tinted glass, wheels or other body parts, so those menus are left out.
@@ -174,7 +181,7 @@ Also different:
 | `sare/natives.lua`, `sare/client-natives.lua` | Stand-ins for FiveM functions SARE does not have |
 | `sare/character.lua` | Character menu, in place of `client/character.lua` |
 | `sare/spawn.lua` | Puts a character back where it was |
-| `sare/mail.lua` | Shows mail to the phone on the screen |
+| `sare/patches/qb-phone.patch` | What the phone's page and the player's side do differently |
 | `sare/jail.lua` | The jail behind `exports.qbx_prison` |
 | `sare/weather.lua` | The weather and the clock, for admins |
 | `sare/society.lua` | The accounts of jobs behind `exports['Renewed-Banking']` |

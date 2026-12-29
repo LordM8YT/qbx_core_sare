@@ -10,7 +10,7 @@ return {
         isMapNotifChecked = true, -- isMapNotifChecked
         isLowFuelChecked = true, -- isLowFuelChecked
         isCinematicNotifChecked = true, -- isCinematicNotifChecked
-        isDynamicHealthChecked = true, -- isDynamicHealthChecked
+        isDynamicHealthChecked = false, -- health always shows, not only when hurt
         isDynamicArmorChecked= true, -- isDynamicArmorChecked
         isDynamicHungerChecked = true, -- isDynamicHungerChecked
         isDynamicThirstChecked = true, -- isDynamicThirstChecked

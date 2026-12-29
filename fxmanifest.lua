@@ -43,7 +43,6 @@ server_scripts {
     'server/vehicle-persistence.lua',
     'sare/idcard.lua',
     'sare/jail.lua',
-    'sare/mail.lua',
     'sare/society.lua',
     'sare/spawn.lua',
     'sare/vehicles-server.lua',
