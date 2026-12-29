@@ -13,7 +13,7 @@ hospital, the scrap yard, the pawn shop, the recycling job, the scoreboard, the 
 
 ## Install
 
-You need SARE 0.81.0 or newer, both the server and the game.
+You need SARE 0.82.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
@@ -63,7 +63,7 @@ You need SARE 0.81.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_hud` and `qbx_radialmenu` too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
@@ -146,7 +146,7 @@ menu. Shops and stashes are in `sare/resources/ox_inventory/data`. The cars and 
 | Works | Does not work |
 | --- | --- |
 | `exports.qbx_core`, `exports['qb-core']:GetCoreObject()` for scripts made for QBCore, player data, groups | Phones: their web pages show, but the scripts need more functions |
-| `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, the radial menu (as a list), input dialogs, progress bars | Icons, colours and positions in those menus |
+| `lib.callback`, `lib.addCommand`, `lib.zones`, `lib.notify`, `lib.showTextUI`, context menus, the radial menu, input dialogs, progress bars and skill checks, drawn by ox_lib's own web page as in FiveM | Icons and pictures from other sites, if the player has no connection to them |
 | `ox_inventory`, with all its exports: items, shops, stashes, drops, boots and glove boxes | Weapons as items |
 | `MySQL.query`, `insert`, `update`, `prepare`, `transaction` | SQL that SQLite does not have; see SARE's `docs/database.md` |
 | `IsControlJustPressed(0, 38)`, blips, cars and props of client scripts, objects with the name of one of the map's props (`road_cone`) | Props with GTA V names, GTA V animations and scenarios |
@@ -159,7 +159,8 @@ Also different:
 
 - `ox_target`: the eye finds places, cars and people. Doors and boots of cars do not open yet.
 - `ox_fuel`: there is no petrol can, because SARE has no weapons as items yet. `qbx_carwash`: a car's dirt is counted, but not drawn.
-- `qbx_vehiclesales`: a car keeps its paint, but SARE has no tuning to sell with it. `qbx_streetraces`: the finish is a place on the map, without a height.
+- `qbx_customs`: a bay in the yard of Torque & Sons sells paint, engine, brakes, gearbox and turbo. One paint covers the whole car. There is no neon, tinted glass, wheels or other body parts, so those menus are left out.
+- `qbx_vehiclesales`: a car keeps its paint and upgrades. `qbx_streetraces`: the finish is a place on the map, without a height.
 - `qbx_adminmenu`: becoming invisible, other characters, weapons and Tune Vehicle do nothing yet. Others see an admin who flies.
 - `qbx_police`: spike strips and helicopters are off, because SARE's tyres cannot burst and it has
   no aircraft. The cone, the barrier, the sign, the tent and the light are the map's own.
