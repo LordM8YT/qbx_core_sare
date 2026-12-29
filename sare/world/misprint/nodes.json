@@ -451,5 +451,405 @@
     }
    ]
   }
+ },
+ {
+  "name": "Misprint poster car kiosk",
+  "asset": "self:misprint/poster_car_kiosk.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster car lemon",
+  "asset": "self:misprint/poster_car_lemon.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster car mint",
+  "asset": "self:misprint/poster_car_mint.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster car riso",
+  "asset": "self:misprint/poster_car_riso.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster car traffic",
+  "asset": "self:misprint/poster_car_traffic.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cassette kiosk",
+  "asset": "self:misprint/poster_cassette_kiosk.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cassette lemon",
+  "asset": "self:misprint/poster_cassette_lemon.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cassette mint",
+  "asset": "self:misprint/poster_cassette_mint.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cassette riso",
+  "asset": "self:misprint/poster_cassette_riso.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cassette traffic",
+  "asset": "self:misprint/poster_cassette_traffic.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cat kiosk",
+  "asset": "self:misprint/poster_cat_kiosk.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cat lemon",
+  "asset": "self:misprint/poster_cat_lemon.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cat mint",
+  "asset": "self:misprint/poster_cat_mint.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cat riso",
+  "asset": "self:misprint/poster_cat_riso.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster cat traffic",
+  "asset": "self:misprint/poster_cat_traffic.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster eye kiosk",
+  "asset": "self:misprint/poster_eye_kiosk.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster eye lemon",
+  "asset": "self:misprint/poster_eye_lemon.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster eye mint",
+  "asset": "self:misprint/poster_eye_mint.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster eye riso",
+  "asset": "self:misprint/poster_eye_riso.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster eye traffic",
+  "asset": "self:misprint/poster_eye_traffic.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster flower kiosk",
+  "asset": "self:misprint/poster_flower_kiosk.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster flower lemon",
+  "asset": "self:misprint/poster_flower_lemon.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster flower mint",
+  "asset": "self:misprint/poster_flower_mint.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster flower riso",
+  "asset": "self:misprint/poster_flower_riso.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster flower traffic",
+  "asset": "self:misprint/poster_flower_traffic.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster palm kiosk",
+  "asset": "self:misprint/poster_palm_kiosk.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster palm lemon",
+  "asset": "self:misprint/poster_palm_lemon.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster palm mint",
+  "asset": "self:misprint/poster_palm_mint.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster palm riso",
+  "asset": "self:misprint/poster_palm_riso.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster palm traffic",
+  "asset": "self:misprint/poster_palm_traffic.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster sun kiosk",
+  "asset": "self:misprint/poster_sun_kiosk.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster sun lemon",
+  "asset": "self:misprint/poster_sun_lemon.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster sun mint",
+  "asset": "self:misprint/poster_sun_mint.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster sun riso",
+  "asset": "self:misprint/poster_sun_riso.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster sun traffic",
+  "asset": "self:misprint/poster_sun_traffic.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster wave kiosk",
+  "asset": "self:misprint/poster_wave_kiosk.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster wave lemon",
+  "asset": "self:misprint/poster_wave_lemon.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster wave mint",
+  "asset": "self:misprint/poster_wave_mint.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster wave riso",
+  "asset": "self:misprint/poster_wave_riso.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
+ },
+ {
+  "name": "Misprint poster wave traffic",
+  "asset": "self:misprint/poster_wave_traffic.glb",
+  "position": [
+   0,
+   3,
+   -3
+  ],
+  "visible": false
  }
 ]
