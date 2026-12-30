@@ -1,5 +1,5 @@
 -- The streets of Port Meridian, from SARE's map plan: the name, then the middle of
--- the street. GetStreetNameAtCoord reads them (HUD, dispatch), and from SARE 0.96.1
+-- the street. GetStreetNameAtCoord reads them (HUD, dispatch), and from SARE 0.96.2
 -- the GPS follows them, so bends have as many points as they need.
 SetStreetNames({
     { 'Meridian Boulevard', { 2440, -2260, 2440, -1340 } },
