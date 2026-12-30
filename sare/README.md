@@ -141,7 +141,8 @@ somebody out before that (`sare/jail.lua`).
 F1 opens the phone, if you have one: new characters do, and shops sell them. It is [Sky Phone](https://github.com/sky-systems/sky_phone),
 with calls, messages, a map of Port Meridian, the bank, your cars, rides, music, games and an App Store for the rest.
 The jobs write to it as messages. Police, medics, mechanics and drivers send bills with `/bill 2 250 reason`, which are paid
-in the Billing app. To get calls to 911, an officer turns on "take calls" in the Companies app. Hold N to speak in a call.
+in the Billing app. To get calls to 911, an officer turns on "take calls" in the Companies app. A company is open
+there while somebody is on duty, and closes when the last one clocks out or leaves. Hold N to speak in a call.
 Admins look after phones with `/phonepanel`.
 
 Hold N to talk to those near you. The key above Tab changes between whispering (3 m), talking (7 m) and
@@ -150,6 +151,11 @@ type a channel and press Enter, then hold Caps Lock to speak. Channels 1 to 10 a
 
 Fines and hospital bills go to the job's account, which the boss sees with `/society`
 (`sare/society.lua`). Players have the Banking app.
+
+Everybody starts off duty and gets paychecks only while clocked in. Taxi and bus drivers clock in at the
+hatch in Sunline Cabs, garbage and trucker at the parcel desk of the courier office, and tow in the back office of
+the workshop: the map shows the place, and E clocks in and out. The police, the hospital and the mechanics have
+their own places. The jobs start only for players who are clocked in.
 
 City Hall gives out the jobs. Z opens the action menu, L locks and unlocks your car, and I opens
 the HUD's settings. Home shows how many are playing. F2 shows
@@ -199,6 +205,7 @@ Also different:
 | `sare/world/` | The print shop's building, `place.py` that puts it in Port Meridian or takes it out, and its items |
 | `sare/jail.lua` | The jail behind `exports.qbx_prison` |
 | `sare/weather.lua` | The weather and the clock, for admins |
+| `sare/clockin.lua`, `sare/clockin-server.lua`, `sare/patches/clockin.py` | Places to clock in, and jobs that ask for it |
 | `sare/society.lua` | The accounts of jobs behind `exports['Renewed-Banking']` |
 | `sare/idcard.lua` | Cards behind `exports.qbx_idcard` |
 | `sare/install-vps.sh` | Changes a rented SARE server to Qbox and back |

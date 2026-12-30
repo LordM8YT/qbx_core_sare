@@ -1,7 +1,7 @@
 -- Places in Port Meridian to clock in and out, for the jobs whose own scripts have none.
 -- Everybody starts off duty. The police, the hospital and the mechanics clock in with
 -- their own scripts (`duty` in their config).
-local DEPOT = { label = 'the Swiftgull parcel desk', coords = vec3(3134.0, -2177.6, 3.68) }
+local DEPOT = { label = 'the Swiftgull parcel desk', coords = vec3(3134.2, -2175.2, 3.68) }
 local CABS = { label = 'the hatch in Sunline Cabs', coords = vec3(2521.4, -2054.8, 6.28) }
 local PLACES = {
     taxi = CABS,
@@ -50,10 +50,11 @@ local function update(new)
     else
         zone = lib.zones.sphere({
             coords = place.coords + vec3(0.0, 0.0, 0.9),
-            radius = 1.6,
+            radius = 1.4,
             onEnter = show,
             onExit = hide,
             inside = function()
+                if not lib.isTextUIOpen() then show() end -- a zone next to it took it down
                 if IsControlJustPressed(0, 38) then TriggerServerEvent('QBCore:ToggleDuty') end
             end,
         })
