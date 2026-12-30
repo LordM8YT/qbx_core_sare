@@ -378,7 +378,7 @@ rm -rf "$WORLD/misprint"
 cp -a "$work/placed/." "$WORLD/"
 write_cfg on
 if ! start on; then
-    cat "$work/log" >&2
+    cat "$work/log" >&2 || true   # there is none if it did not even begin
     systemctl stop sare || true
     if [[ -n $new_map ]]; then
         rm -rf "$WORLD"
