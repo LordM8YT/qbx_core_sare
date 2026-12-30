@@ -3,12 +3,15 @@
 
     python3 place.py <content/sare-rp-meridian> <folder with misprint/>
     python3 place.py <content/sare-rp-meridian> --remove
+    python3 place.py <content/sare-rp-meridian> --unchanged
 
 It adds files in misprint/, objects called "Misprint ..." in layout.json and one
 prop in props.json, and takes away one fig tree that would grow into the back room.
 Running it again replaces the shop, and --remove also puts the tree back. Prints
-what it did.
+what it did. --unchanged changes nothing: it prints the map's version and whether
+somebody has built on it, not counting the shop.
 """
+import hashlib
 import json
 import os
 import shutil
@@ -17,6 +20,11 @@ import sys
 AT = (542.25, -165.7, 6.22)     # the middle of the shop door, in the world's metres
 TREE = ('fig_tree', 529.5, -162.523, 6.174, 4.236, 0.849)
 PROP = 'misprint_inside'        # what is inside: a prop, so it is left out from far away
+# What `number` gives for each version of Port Meridian.
+MADE = {
+    '0.1.0': '597bf1008a3e6d146f3d79918ad7ac47c921b526c10da7be1315f19f03c378fd',
+    '0.2.0': 'b22ec6c5021332126bc0ed0e81c9f372ff241ed484a5133d7ca243bbf6f04a4a',
+}
 
 
 def read(path):
@@ -33,6 +41,16 @@ def write(path, data):
     if hasattr(os, 'chown'):
         os.chown(path + '.new', old.st_uid, old.st_gid)
     os.replace(path + '.new', path)
+
+
+def number(pack):
+    """A number for everything that stands in the map, but for the shop and its tree."""
+    layout, props = read(os.path.join(pack, 'layout.json')), read(os.path.join(pack, 'props.json'))
+    names = [m['name'] for m in props['models']]
+    nodes = [n for n in layout['nodes'] if n['name'] != 'Misprint' and not n['name'].startswith('Misprint ')]
+    things = sorted([names[i[0]], *i[1:]] for i in props['instances']
+                    if names[i[0]] != PROP and [names[i[0]], *i[1:3]] != list(TREE[:3]))
+    return hashlib.sha256(json.dumps([layout['settings'], nodes, things], sort_keys=True).encode()).hexdigest()
 
 
 def main(pack, source):
@@ -56,11 +74,16 @@ def main(pack, source):
         for name in ('outside', 'inside-0', 'inside-1', 'inside-2', 'door_1', 'door_2', 'door_3', 'door_4'):
             if not os.path.isfile(os.path.join(source, 'misprint', name + '.glb')):
                 sys.exit(f'{name}.glb is missing')
-        props['models'].append({'name': PROP, 'lods': [f'misprint/inside-{i}.glb' for i in range(3)]})
+        nodes = read(os.path.join(source, 'misprint', 'nodes.json'))
+        # Lamps hang on the prop: SARE 0.95.0 does not light objects that are only a lamp.
+        lamps = [n for n in nodes if 'light' in n and 'asset' not in n]
+        nodes = [n for n in nodes if n not in lamps]
+        lights = [{**n['light'], 'offset': [round(a + b, 4) for a, b in zip(n['position'], n['light']['offset'])]} for n in lamps]
+        props['models'].append({'name': PROP, 'lods': [f'misprint/inside-{i}.glb' for i in range(3)], 'lights': lights})
         props['instances'].append([len(props['models']) - 1, *AT, 0.0, 1.0])
         # Numbers after the world's own, which keep theirs.
         number = max([n['id'] for n in layout['nodes']] + [layout['next_id']])
-        for n in read(os.path.join(source, 'misprint', 'nodes.json')):
+        for n in nodes:
             number += 1
             place = [round(a + b, 4) for a, b in zip(AT, n.pop('position', (0, 0, 0)))]
             layout['nodes'].append({
@@ -86,4 +109,8 @@ def main(pack, source):
 if __name__ == '__main__':
     if len(sys.argv) != 3:
         sys.exit(__doc__)
+    if sys.argv[2] == '--unchanged':
+        made = read(os.path.join(sys.argv[1], 'content.json'))['version']
+        print(made, 'as made' if number(sys.argv[1]) == MADE.get(made) else 'changed')
+        sys.exit()
     main(sys.argv[1], None if sys.argv[2] == '--remove' else sys.argv[2])
