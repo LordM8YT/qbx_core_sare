@@ -10,6 +10,33 @@ local waiting      -- what waits for the page's answer
 local hanging      -- the poster in the player's hands: { slot }
 local runBlip
 
+---Moves the player's hands, until `rest` or for `ms` milliseconds.
+local moving = false
+local function move(clip, ms)
+    moving = ms == nil
+    TaskPlayAnim(cache.ped, 'sare', clip, 8.0, 8.0, ms or -1, ms and 0 or 1, 0.0, false, false, false)
+end
+local function rest() if moving then moving = false ClearPedTasks(cache.ped) end end
+
+local buyer -- the person who waits at the meeting place, only in this player's game
+local function buyerGone()
+    local ped = buyer
+    buyer = nil
+    if ped then SetTimeout(4000, function() DeleteEntity(ped) end) end
+end
+local function buyerStands(run)
+    local me = GetEntityCoords(cache.ped)
+    if not buyer then
+        local model = joaat(crime.buyerModel)
+        lib.requestModel(model)
+        buyer = CreatePed(4, model, run.coords.x, run.coords.y, run.coords.z, 0.0, false, false)
+        FreezeEntityPosition(buyer, true)
+        TaskPlayAnim(buyer, 'sare', 'armscrossed', 8.0, 8.0, -1, 1, 0.0, false, false, false)
+    end
+    -- Turns to whoever comes close.
+    if #(me - run.coords) < 8.0 then SetEntityHeading(buyer, math.deg(math.atan(me.x - run.coords.x, -(me.y - run.coords.y)))) end
+end
+
 ---Shows the errand on the map.
 local function updateBlip()
     if runBlip then RemoveBlip(runBlip) runBlip = nil end
@@ -55,6 +82,7 @@ end
 
 on('ready', function() web = true return true end)
 on('close', function()
+    rest()
     SetNuiFocus(false, false)
     if waiting then waiting:resolve(false) end
     return true
@@ -71,6 +99,7 @@ local function play(name, back)
     local task = call('start', name)
     if not task then return false end
     local answer
+    move(config.moves[name])
     if web then
         waiting = promise.new()
         show({ ['do'] = 'play', game = task.game, data = task.data, back = back })
@@ -87,6 +116,7 @@ local function play(name, back)
         end
     end
     hide()
+    rest()
     if not answer then TriggerServerEvent('misprint:server:stop') return false end
     local result = call('finish', name, answer)
     if not result then return false end
@@ -143,7 +173,7 @@ on('print', function(data) return call('printOwn', data.design, data.copies) end
 local function useComputer()
     local data = call('computer')
     if not data then return end
-    if web then return show({ ['do'] = 'computer', data = data }) end
+    if web then move(config.moves.computer) return show({ ['do'] = 'computer', data = data }) end
     lib.registerContext({
         id = 'misprint_computer', title = 'Dave\'s computer', options = {
             { title = 'Order paper and ink', description = ('$%d in cash. You fetch the crate yourself'):format(data.price), disabled = data.run ~= nil, onSelect = function() call('orderSupplies') end },
@@ -155,14 +185,23 @@ end
 on('supplies', function() return call('orderSupplies') end)
 on('buyer', function() return call('findBuyer') end)
 
+local function handOver()
+    move('give', 1600)
+    if buyer then TaskPlayAnim(buyer, 'sare', 'give', 8.0, 8.0, 1600, 0, 0.0, false, false, false) end
+end
+
 local function meetBuyer()
     local offer = call('meetBuyer')
     if not offer then return end
     if web then return show({ ['do'] = 'deal', data = offer }) end
-    if lib.alertDialog({ header = 'The buyer', content = ('%s %d notes for $%d.'):format(offer.words, offer.count, offer.offer), centered = true, cancel = true }) == 'confirm' then call('sell') end
+    if lib.alertDialog({ header = 'The buyer', content = ('%s %d notes for $%d.'):format(offer.words, offer.count, offer.offer), centered = true, cancel = true }) == 'confirm' and call('sell') then handOver() end
 end
 on('more', function() return call('askMore') end)
-on('sell', function() return call('sell') end)
+on('sell', function()
+    local sold = call('sell')
+    if sold then handOver() end
+    return sold
+end)
 
 -- Posters: in the hand, held up, and on walls
 
@@ -221,7 +260,7 @@ local function hang()
             DrawLine(b.x, b.y, a.z, b.x, b.y, b.z, 255, 79, 139, 255)
             DrawLine(b.x, b.y, b.z, a.x, a.y, b.z, 255, 79, 139, 255)
             DrawLine(a.x, a.y, b.z, a.x, a.y, a.z, 255, 79, 139, 255)
-            if IsControlJustPressed(0, 38) and call('hang', slot, at, math.deg(math.atan(side.x, -side.y))) then hanging = nil end
+            if IsControlJustPressed(0, 38) and call('hang', slot, at, math.deg(math.atan(side.x, -side.y))) then hanging = nil move(config.moves.hang, 1200) end
         end
         if IsControlJustPressed(0, 177) or cache.vehicle or LocalPlayer.state.isDead then hanging = nil end
     end
@@ -255,32 +294,35 @@ local function usePress()
     if room.press == 'plated' then play('run', true) end
 end
 
-local function short(label, time, name)
-    if lib.progressBar({ duration = time, label = label, useWhileDead = false, canCancel = true, disable = { move = true, car = true, combat = true } }) then call(name) end
+local function short(label, time, name, clip)
+    move(clip)
+    local done = lib.progressBar({ duration = time, label = label, useWhileDead = false, canCancel = true, disable = { move = true, car = true, combat = true } })
+    rest()
+    if done then call(name) end
 end
 
 local PRESS = { empty = 'Ink the press', inked = 'Set the plates', plated = 'Run the press', ready = 'Take the sheets at the end of the press first' }
 
 -- Every place: where, what it says now (nothing: not in use), and what E does.
 local places = {
-    { coords = work.desk, text = function() return 'Use the counter' end, use = useDesk },
-    { coords = crime.computer, text = function() return 'Use the computer' end, use = useComputer },
-    { coords = crime.press, text = function() return PRESS[room.press] end, use = function() if room.press ~= 'ready' then usePress() end end },
-    { coords = crime.pile, text = function() return room.press == 'ready' and 'Take the printed sheets' or nil end, use = function() short('Stacking the sheets', 3000, 'emptyPress') end },
-    { coords = crime.washer, text = function() return 'Wash new sheets so they look used' end, use = function() play('wash', true) end },
+    { coords = work.desk, faces = config.faces.desk, text = function() return 'Use the counter' end, use = useDesk },
+    { coords = crime.computer, faces = config.faces.computer, text = function() return 'Use the computer' end, use = useComputer },
+    { coords = crime.press, faces = config.faces.press, text = function() return PRESS[room.press] end, use = function() if room.press ~= 'ready' then usePress() end end },
+    { coords = crime.pile, faces = config.faces.pile, text = function() return room.press == 'ready' and 'Take the printed sheets' or nil end, use = function() short('Stacking the sheets', 3000, 'emptyPress', config.moves.stack) end },
+    { coords = crime.washer, faces = config.faces.washer, text = function() return 'Wash new sheets so they look used' end, use = function() play('wash', true) end },
     {
-        coords = crime.line,
+        coords = crime.line, faces = config.faces.line,
         text = function() return room.line == 'wet' and 'The sheets are drying' or room.line == 'dry' and 'Take the dry sheets' or 'Hang wet sheets on the line' end,
         use = function()
-            if room.line == 'dry' then short('Taking them down', 3000, 'takeSheets') elseif room.line == 'empty' then short('Hanging the sheets', 5000, 'hangSheets') end
+            if room.line == 'dry' then short('Taking them down', 3000, 'takeSheets', config.moves.hang) elseif room.line == 'empty' then short('Hanging the sheets', 5000, 'hangSheets', config.moves.hang) end
         end,
     },
-    { coords = crime.table, text = function() return 'Cut dry sheets' end, use = function() play('cut', true) end },
-    { coords = crime.uv, text = function() return 'Sort loose notes under the lamp' end, use = function() play('sort', true) end },
+    { coords = crime.table, faces = config.faces.table, text = function() return 'Cut dry sheets' end, use = function() play('cut', true) end },
+    { coords = crime.uv, faces = config.faces.uv, text = function() return 'Sort loose notes under the lamp' end, use = function() play('sort', true) end },
 }
 for name, station in pairs(work.stations) do
     places[#places + 1] = {
-        coords = station.coords,
+        coords = station.coords, faces = config.faces[name],
         text = function() return state.order and state.order.step == name and station.label or nil end,
         use = function() play(name) end,
     }
@@ -340,6 +382,8 @@ CreateThread(function()
             local coords = GetEntityCoords(cache.ped)
             local run = state.run
             local home = #(coords - work.desk) < 30.0
+            if run and run.kind == 'sale' and #(coords - run.coords) < 40.0 then buyerStands(run)
+            elseif not (run and run.kind == 'sale') then buyerGone() end
             if hanging then
                 if shown then lib.hideTextUI() shown = nil end
                 acting = true
@@ -357,8 +401,9 @@ CreateThread(function()
                 if place and IsControlJustPressed(0, 38) then
                     acting, text = true, nil
                     CreateThread(function()
+                        if place.faces then SetEntityHeading(cache.ped, place.faces + 0.0) end
                         local ok, problem = pcall(place.use)
-                        if not ok then print(problem) hide() end
+                        if not ok then print(problem) hide() rest() end
                         acting = false
                     end)
                 end

@@ -6,6 +6,17 @@ local function at(x, y, z) return door + vec3(x, y, z or 0.0) end
 return {
     blip = { coords = at(0.0, -2.0), sprite = 77, colour = 8, label = 'Misprint' },
     reach = 1.1, -- metres from a place to press E there
+    -- Which way the player turns to work at a place (0 is south, 90 east, 180 north).
+    faces = {
+        desk = 0, paper = -90, copier = 90, printer = 180, cutter = 180, pickup = 180,
+        computer = -90, press = -90, pile = 0, washer = 180, line = -90, table = -90, uv = 180,
+    },
+    -- What the hands do, for everybody to see: SARE's own movements (docs/client-scripts.md there).
+    moves = {
+        design = 'write', paper = 'work', copier = 'operate', printer = 'operate', cutter = 'work', pickup = 'work',
+        crate = 'work', ink = 'operate', plates = 'work', run = 'operate', wash = 'operate', cut = 'work', sort = 'work',
+        computer = 'type', stack = 'work', hang = 'work',
+    },
 
     -- The counter: open to everybody, beside the job they have. Every step is a small
     -- piece of work on the screen, scored from 0 to 100.
@@ -90,6 +101,7 @@ return {
             { label = 'South Beach', coords = vec3(2482.5, -2250.0, 3.31) },
             { label = 'Hillside', coords = vec3(2205.14, -1320.1, 13.9) },
         },
+        buyerModel = 'a_m_m_business_01',
         buyers = {
             { label = 'North Avenue', coords = vec3(2732.07, -1320.1, 13.41) },
             { label = 'Pier Street', coords = vec3(2794.58, -2125.4, 6.57) },
