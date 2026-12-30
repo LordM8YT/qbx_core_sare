@@ -82,6 +82,9 @@ edit('config/config.lua',
      ('"East Vinewood"', '"Southside"'), ('"Tangerine Street"', '"Willow Street"'),
      ('vector3(895.0, -179.2, 74.7)', 'vector3(2515.0, -2045.5, 7.2)'),
      ('Los Santos and Blaine County', 'Port Meridian'),
+     # A company is open while somebody is at work there, as in the phone's own Companies app.
+     ('AutoOpenOnFirstDuty = false', 'AutoOpenOnFirstDuty = true'),
+     ('AutoCloseWhenNoStaffOnDuty = false', 'AutoCloseWhenNoStaffOnDuty = true'),
      # Pages cannot reach other sites' pictures.
      *((f'https://picsum.photos/seed/companies-{old}-logo/180/180', f'{LOGO}{new}.svg')
        for old, new in (('police', 'police'), ('ems', 'ambulance'), ('mechanic', 'mechanic'), ('taxi', 'taxi'))),

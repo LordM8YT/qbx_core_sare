@@ -293,6 +293,7 @@ python3 -I "$new/qbx_core/sare/world/place.py" "$work/placed" "$new/qbx_core/sar
 release sky_phone "$SKY_PHONE" "$SKY_PHONE_SUM"
 cp -a "$new/qbx_core/sare/resources/." "$new/"
 python3 -I "$new/qbx_core/sare/patches/sky_phone.py" "$new/sky_phone" || die "Sky Phone has changed"
+python3 -I "$new/qbx_core/sare/patches/clockin.py" "$new" || die "one of Qbox's jobs has changed"
 # The city hall in Port Meridian, in place of the one in Los Santos.
 sed -i 's/vec3(-265.0, -963.6, 31.2)/vec3(2660.0, -1541.1, 10.34)/' "$new/qbx_cityhall/config/shared.lua"
 sed -i 's/vec4(-262.79, -964.18, 30.22, 181.71)/vec4(2660.0, -1541.1, 10.34, 0.0)/' "$new/qbx_cityhall/config/client.lua"

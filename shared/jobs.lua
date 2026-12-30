@@ -15,7 +15,7 @@ return {
     ['police'] = {
         label = 'Meridian Police',
         type = 'leo',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
@@ -45,7 +45,7 @@ return {
     ['bcso'] = {
         label = 'BCSO',
         type = 'leo',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
@@ -75,7 +75,7 @@ return {
     ['sasp'] = {
         label = 'SASP',
         type = 'leo',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
@@ -105,7 +105,7 @@ return {
     ['ambulance'] = {
         label = 'EMS',
         type = 'ems',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
@@ -164,7 +164,7 @@ return {
     },
     ['taxi'] = {
         label = 'Taxi',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
@@ -193,7 +193,7 @@ return {
     },
     ['bus'] = {
         label = 'Bus',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
@@ -234,7 +234,7 @@ return {
     ['mechanic'] = {
         label = 'Mechanic',
         type = 'mechanic',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
@@ -296,7 +296,7 @@ return {
     },
     ['trucker'] = {
         label = 'Trucker',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
@@ -307,7 +307,7 @@ return {
     },
     ['tow'] = {
         label = 'Towing',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
@@ -318,7 +318,7 @@ return {
     },
     ['garbage'] = {
         label = 'Garbage',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
