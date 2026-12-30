@@ -32,7 +32,7 @@ return {
         helicopter = {}, -- SARE has no aircraft
         armory = {},
         trash = {
-            vec3(2475.0, -1790.8, 6.23), -- the bin outside the back door
+            vec3(2475.0, -1793.4, 6.23), -- the bin outside the back door
         },
         fingerprint = {
             vec3(2504.5, -1807.5, 6.31), -- the interview room

@@ -50,26 +50,27 @@ return {
         ---@type table<string, {coords: vector3, checkIn?: vector3|vector3[], beds: Bed[]}>
         hospitals = {
             meridian = {
-                coords = vec3(2676.0, -1404.0, 12.9),
+                coords = vec3(2678.0, -1400.5, 12.9),
                 checkIn = vec3(2661.0, -1387.2, 12.9), -- the reception
                 -- The ward. SARE has no separate bed objects, so the model is not used.
                 beds = {
-                    { coords = vec4(2693.0, -1411.2, 13.70, 180.0), model = `v_med_bed2` },
-                    { coords = vec4(2687.8, -1411.2, 13.70, 180.0), model = `v_med_bed2` },
-                    { coords = vec4(2682.6, -1411.2, 13.70, 180.0), model = `v_med_bed2` },
-                    { coords = vec4(2677.4, -1411.2, 13.70, 180.0), model = `v_med_bed2` },
-                    { coords = vec4(2672.2, -1411.2, 13.70, 180.0), model = `v_med_bed2` },
-                    { coords = vec4(2667.0, -1411.2, 13.70, 180.0), model = `v_med_bed2` },
-                    { coords = vec4(2685.2, -1397.9, 13.70, 0.0), model = `v_med_bed2` },
-                    { coords = vec4(2680.0, -1397.9, 13.70, 0.0), model = `v_med_bed2` },
-                    { coords = vec4(2674.8, -1397.9, 13.70, 0.0), model = `v_med_bed2` },
-                    { coords = vec4(2667.2, -1397.9, 13.70, 0.0), model = `v_med_bed2` },
+                    { coords = vec4(2691.12, -1411.57, 13.70, 180.0), model = `v_med_bed2` },
+                    { coords = vec4(2687.25, -1411.57, 13.70, 180.0), model = `v_med_bed2` },
+                    { coords = vec4(2683.37, -1411.57, 13.70, 180.0), model = `v_med_bed2` },
+                    { coords = vec4(2679.50, -1411.57, 13.70, 180.0), model = `v_med_bed2` },
+                    { coords = vec4(2694.00, -1397.61, 13.70, 0.0), model = `v_med_bed2` },
+                    { coords = vec4(2691.00, -1397.61, 13.70, 0.0), model = `v_med_bed2` },
+                    { coords = vec4(2684.20, -1397.61, 13.70, 0.0), model = `v_med_bed2` },
+                    { coords = vec4(2681.00, -1397.61, 13.70, 0.0), model = `v_med_bed2` },
+                    { coords = vec4(2673.50, -1411.35, 13.70, 180.0), model = `v_med_bed2` },  -- intensive care
+                    { coords = vec4(2669.81, -1411.35, 13.70, 180.0), model = `v_med_bed2` },
+                    { coords = vec4(2665.94, -1411.35, 13.70, 180.0), model = `v_med_bed2` },
                 },
             },
             jail = { -- there is no prison yet: the same ward
-                coords = vec3(2676.0, -1404.0, 12.9),
+                coords = vec3(2678.0, -1400.5, 12.9),
                 beds = {
-                    { coords = vec4(2667.0, -1411.2, 13.70, 180.0), model = `v_med_bed2` },
+                    { coords = vec4(2665.94, -1411.35, 13.70, 180.0), model = `v_med_bed2` },
                 },
             },
         },

@@ -24,6 +24,7 @@ PROP = 'misprint_inside'        # what is inside: a prop, so it is left out from
 MADE = {
     '0.1.0': '597bf1008a3e6d146f3d79918ad7ac47c921b526c10da7be1315f19f03c378fd',
     '0.2.0': 'b22ec6c5021332126bc0ed0e81c9f372ff241ed484a5133d7ca243bbf6f04a4a',
+    '0.3.0': '60d5ff90a764b5ca3486e86487436ea89e89fcd2b916c580c42cb1a7a94229d4',
 }
 
 
