@@ -3,12 +3,15 @@
 
     python3 place.py <content/sare-rp-meridian> <folder with misprint/>
     python3 place.py <content/sare-rp-meridian> --remove
+    python3 place.py <content/sare-rp-meridian> --unchanged
 
 It adds files in misprint/, objects called "Misprint ..." in layout.json and one
 prop in props.json, and takes away one fig tree that would grow into the back room.
 Running it again replaces the shop, and --remove also puts the tree back. Prints
-what it did.
+what it did. --unchanged changes nothing: it prints the map's version and whether
+somebody has built on it, not counting the shop.
 """
+import hashlib
 import json
 import os
 import shutil
@@ -17,6 +20,8 @@ import sys
 AT = (542.25, -165.7, 6.22)     # the middle of the shop door, in the world's metres
 TREE = ('fig_tree', 529.5, -162.523, 6.174, 4.236, 0.849)
 PROP = 'misprint_inside'        # what is inside: a prop, so it is left out from far away
+# What `number` gives for the versions of Port Meridian that a server can come from.
+MADE = {'0.1.0': '597bf1008a3e6d146f3d79918ad7ac47c921b526c10da7be1315f19f03c378fd'}
 
 
 def read(path):
@@ -33,6 +38,16 @@ def write(path, data):
     if hasattr(os, 'chown'):
         os.chown(path + '.new', old.st_uid, old.st_gid)
     os.replace(path + '.new', path)
+
+
+def number(pack):
+    """A number for everything that stands in the map, but for the shop and its tree."""
+    layout, props = read(os.path.join(pack, 'layout.json')), read(os.path.join(pack, 'props.json'))
+    names = [m['name'] for m in props['models']]
+    nodes = [n for n in layout['nodes'] if n['name'] != 'Misprint' and not n['name'].startswith('Misprint ')]
+    things = sorted([names[i[0]], *i[1:]] for i in props['instances']
+                    if names[i[0]] != PROP and [names[i[0]], *i[1:3]] != list(TREE[:3]))
+    return hashlib.sha256(json.dumps([layout['settings'], nodes, things], sort_keys=True).encode()).hexdigest()
 
 
 def main(pack, source):
@@ -86,4 +101,8 @@ def main(pack, source):
 if __name__ == '__main__':
     if len(sys.argv) != 3:
         sys.exit(__doc__)
+    if sys.argv[2] == '--unchanged':
+        made = read(os.path.join(sys.argv[1], 'content.json'))['version']
+        print(made, 'as made' if number(sys.argv[1]) == MADE.get(made) else 'changed')
+        sys.exit()
     main(sys.argv[1], None if sys.argv[2] == '--remove' else sys.argv[2])

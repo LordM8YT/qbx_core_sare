@@ -13,7 +13,7 @@ hospital, the scrap yard, the pawn shop, the recycling job, the scoreboard, the 
 
 ## Install
 
-You need SARE 0.83.0 or newer, both the server and the game.
+You need SARE 0.95.0 or newer, both the server and the game.
 
 1. Download [ox_lib 3.32.3](https://github.com/communityox/ox_lib/releases) and
    put it in `server-data/resources/[qbx]/ox_lib`.
@@ -65,6 +65,8 @@ Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
 `qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_smallresources`, `qbx_diving`, `qbx_hud`, `qbx_radialmenu`, and the print shop `misprint` with its building in the map too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
+A server on Port Meridian 0.1.0 gets 0.2.0, unless somebody has built on it. The old map is kept in
+`/var/backups/sare/port-meridian-0.1.0`.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
 
