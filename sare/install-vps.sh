@@ -65,7 +65,7 @@ qbx_radio       adca92617a13b25ec5197ab94751b0f09c86de2a
 "
 # ox_inventory needs qbx_vehicles, the others need ox_inventory, and the radio pma-voice.
 NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory"; print "pma-voice" } END { print "sky_phone"; print "misprint" }' <<< "$RESOURCES")
-SARE=0.95.0   # the oldest SARE that runs all this
+SARE=0.99.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
 OX_INVENTORY=https://github.com/communityox/ox_inventory/releases/download/v2.45.0/ox_inventory.zip
@@ -73,10 +73,9 @@ OX_INVENTORY_SUM=fc612a47c71eac8cd8b7564d75ab4453e78e76bd3c4772ccd012e54af7701d1
 SKY_PHONE=https://github.com/sky-systems/sky_phone/releases/download/1.8.0/sky_phone-1.8.0.zip
 SKY_PHONE_SUM=6906fb455bf9baa00d3aedb1e3eb854c35c73188639afa0bc505487447b62bc6
 WORLD=$DATA/content/sare-rp-meridian   # the map the players get
-# The Port Meridian that servers with 0.1.0 change to, if nobody has built on theirs.
-MAP=https://github.com/LordM8YT/SARE/releases/download/community-sare-rp-meridian-0.2.0/sare-rp-meridian-0.2.0.zip
-MAP_SUM=09a42ef3317a62043bd20be2b5525eb4a21402a3422458cac656d387c85f9b53
-OLD_MAP=/var/backups/sare/port-meridian-0.1.0   # where the map from before is kept
+# The Port Meridian that servers with an older one change to, if nobody has built on theirs.
+MAP=https://github.com/LordM8YT/SARE/releases/download/community-sare-rp-meridian-0.3.0/sare-rp-meridian-0.3.0.zip
+MAP_SUM=ce3fd4d19490491731da305fd7fb5a93ab89beba9b027d04f53eaa318719ed39
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 step() { echo; echo "== $*"; }
@@ -272,8 +271,10 @@ cp -a "$new/qbx_core/sare/world/images/." "$new/ox_inventory/web/images/"
 mkdir "$work/map" "$work/placed"
 cp -p "$WORLD/layout.json" "$WORLD/props.json" "$work/map/" || die "there is no Port Meridian in $WORLD"
 new_map=
-case $(python3 -I "$new/qbx_core/sare/world/place.py" "$WORLD" --unchanged) in
-    '0.1.0 as made')
+made=$(python3 -I "$new/qbx_core/sare/world/place.py" "$WORLD" --unchanged)
+OLD_MAP=/var/backups/sare/port-meridian-${made%% *}   # where the map from before is kept
+case $made in
+    '0.1.0 as made' | '0.2.0 as made')
         new_map=$work/world
         mkdir "$new_map"
         curl -fsSL --retry 3 -o "$work/map.zip" "$MAP" || die "could not download the new Port Meridian"
@@ -282,7 +283,9 @@ case $(python3 -I "$new/qbx_core/sare/world/place.py" "$WORLD" --unchanged) in
         rm "$work/map.zip"
         cp -p "$new_map/layout.json" "$new_map/props.json" "$work/placed/" || die "the new Port Meridian is not complete"
         ;;
-    '0.1.0 changed') echo "Somebody has built on this Port Meridian, so it stays at 0.1.0." ;;
+    '0.1.0 changed' | '0.2.0 changed')
+        echo "Somebody has built on this Port Meridian, so it stays at ${made%% *}. The places of the jobs are"
+        echo "made for the newest one: the hospital's beds stand elsewhere in yours." ;;
 esac
 [[ -n $new_map ]] || cp -p "$work/map/"* "$work/placed/"
 [[ ! -d $WORLD/misprint ]] || cp -a "$WORLD/misprint" "$work/map/"

@@ -73,7 +73,7 @@ return {
     locations = {
         exit = vec3(3078.00, -1810.00, 6.25),
         duty = vec3(3089.00, -1785.50, 6.80), -- the back office
-        stash = vec3(3092.50, -1780.30, 6.80), -- its lockers
+        stash = vec3(3093.50, -1785.50, 6.80), -- its lockers
         vehicle = vec4(3122.00, -1818.00, 6.25, 270.0),
     }
 }
