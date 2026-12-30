@@ -52,15 +52,14 @@ return {
             meridian = {
                 coords = vec3(2678.0, -1400.5, 12.9),
                 checkIn = vec3(2661.0, -1387.2, 12.9), -- the reception
-                -- The ward. SARE has no separate bed objects, so the model is not used.
+                -- The ward, without the two beds that have a lunch table over them. SARE has no
+                -- separate bed objects, so the model is not used.
                 beds = {
                     { coords = vec4(2691.12, -1411.57, 13.70, 180.0), model = `v_med_bed2` },
-                    { coords = vec4(2687.25, -1411.57, 13.70, 180.0), model = `v_med_bed2` },
                     { coords = vec4(2683.37, -1411.57, 13.70, 180.0), model = `v_med_bed2` },
                     { coords = vec4(2679.50, -1411.57, 13.70, 180.0), model = `v_med_bed2` },
                     { coords = vec4(2694.00, -1397.61, 13.70, 0.0), model = `v_med_bed2` },
                     { coords = vec4(2691.00, -1397.61, 13.70, 0.0), model = `v_med_bed2` },
-                    { coords = vec4(2684.20, -1397.61, 13.70, 0.0), model = `v_med_bed2` },
                     { coords = vec4(2681.00, -1397.61, 13.70, 0.0), model = `v_med_bed2` },
                     { coords = vec4(2673.50, -1411.35, 13.70, 180.0), model = `v_med_bed2` },  -- intensive care
                     { coords = vec4(2669.81, -1411.35, 13.70, 180.0), model = `v_med_bed2` },
