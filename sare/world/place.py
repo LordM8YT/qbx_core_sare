@@ -74,11 +74,16 @@ def main(pack, source):
         for name in ('outside', 'inside-0', 'inside-1', 'inside-2', 'door_1', 'door_2', 'door_3', 'door_4'):
             if not os.path.isfile(os.path.join(source, 'misprint', name + '.glb')):
                 sys.exit(f'{name}.glb is missing')
-        props['models'].append({'name': PROP, 'lods': [f'misprint/inside-{i}.glb' for i in range(3)]})
+        nodes = read(os.path.join(source, 'misprint', 'nodes.json'))
+        # Lamps hang on the prop: SARE 0.95.0 does not light objects that are only a lamp.
+        lamps = [n for n in nodes if 'light' in n and 'asset' not in n]
+        nodes = [n for n in nodes if n not in lamps]
+        lights = [{**n['light'], 'offset': [round(a + b, 4) for a, b in zip(n['position'], n['light']['offset'])]} for n in lamps]
+        props['models'].append({'name': PROP, 'lods': [f'misprint/inside-{i}.glb' for i in range(3)], 'lights': lights})
         props['instances'].append([len(props['models']) - 1, *AT, 0.0, 1.0])
         # Numbers after the world's own, which keep theirs.
         number = max([n['id'] for n in layout['nodes']] + [layout['next_id']])
-        for n in read(os.path.join(source, 'misprint', 'nodes.json')):
+        for n in nodes:
             number += 1
             place = [round(a + b, 4) for a, b in zip(AT, n.pop('position', (0, 0, 0)))]
             layout['nodes'].append({
