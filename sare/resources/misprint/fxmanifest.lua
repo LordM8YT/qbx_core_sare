@@ -6,7 +6,7 @@ game 'gta5'
 
 name 'misprint'
 description 'Print shop job, posters and counterfeit money'
-version '2.0.0'
+version '2.1.0'
 
 shared_script '@ox_lib/init.lua'
 client_script 'client/main.lua'
