@@ -63,7 +63,7 @@ You need SARE 0.99.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_smallresources`, `qbx_diving`, `qbx_hud`, `qbx_radialmenu`, and the print shop `misprint` with its building in the map too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_houserobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_smallresources`, `qbx_diving`, `qbx_hud`, `qbx_radialmenu`, and the print shop `misprint` with its building in the map too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 A server on Port Meridian 0.1.0 or 0.2.0 gets 0.3.0, unless somebody has built on it. The old map is
 kept in `/var/backups/sare/port-meridian-<version>`.
@@ -205,6 +205,7 @@ Also different:
 | `sare/patches/sky_phone.py` | What the phone does differently here: settings, names, the map and passwords |
 | `sare/resources/sky_phone/source/server/sare.lua` | `/bill`, and the jobs' mails as messages |
 | `sare/resources/misprint/` | The print shop job, players' posters and the money printing, with its own web page |
+| `sare/resources/qbx_houserobbery/` | Burglary: which doors lead to which home, what lies where, and the things one can carry out as props |
 | `sare/world/` | The print shop's building, `place.py` that puts it in Port Meridian or takes it out, and its items |
 | `sare/jail.lua` | The jail behind `exports.qbx_prison` |
 | `sare/weather.lua` | The weather and the clock, for admins |
