@@ -6,6 +6,17 @@ local config = require 'config.client'.characters
 if config.useExternalCharacters then return end
 
 local chooseCharacter
+local asking = 0 -- how many answers from the server the menus wait for
+
+---@param name string
+---@return any ... nothing when the server failed to answer
+local function ask(name, ...)
+    asking = asking + 1
+    local answer = table.pack(pcall(lib.callback.await, name, false, ...))
+    asking = asking - 1
+    if answer[1] then return table.unpack(answer, 2, answer.n) end
+    lib.print.error(answer[2])
+end
 
 ---@param isNew? boolean
 local function enterWorld(isNew)
@@ -26,10 +37,10 @@ local function isAllowed(text)
     return true
 end
 
----@param text string
+---@param text string letters such as ø are bytes from 128 up, and stay as typed
 ---@return string
 local function capitalize(text)
-    return (text:gsub("(%w)([%w']*)", function(first, rest) return first:upper() .. rest:lower() end))
+    return (text:gsub("([%w\128-\255])([%w'\128-\255]*)", function(first, rest) return first:upper() .. rest:lower() end))
 end
 
 ---@param date string YYYY-MM-DD
@@ -80,7 +91,7 @@ local function createCharacter()
     local registration = askForRegistration()
     if not registration then return chooseCharacter() end
 
-    if lib.callback.await('qbx_core:server:createCharacter', false, registration) then
+    if ask('qbx_core:server:createCharacter', registration) then
         return enterWorld(true)
     end
     Notify(locale('error.character_create_failed'), 'error')
@@ -95,14 +106,15 @@ local function deleteCharacter(character)
         cancel = true,
     })
     if answer == 'confirm' then
-        local deleted = lib.callback.await('qbx_core:server:deleteCharacter', false, character.citizenid)
+        local deleted = ask('qbx_core:server:deleteCharacter', character.citizenid)
         Notify(deleted and locale('success.character_deleted') or locale('error.character_delete_failed'), deleted and 'success' or 'error')
     end
     chooseCharacter()
 end
 
 function chooseCharacter()
-    local characters, amount = lib.callback.await('qbx_core:server:getCharacters')
+    local characters, amount = ask('qbx_core:server:getCharacters')
+    if not characters then return end -- the loop below tries again
 
     local options = {}
     for i = 1, amount do
@@ -126,7 +138,7 @@ function chooseCharacter()
                         title = locale('info.play'),
                         description = locale('info.play_description', name),
                         onSelect = function()
-                            lib.callback.await('qbx_core:server:loadCharacter', false, character.citizenid)
+                            ask('qbx_core:server:loadCharacter', character.citizenid)
                             enterWorld()
                         end,
                     },
@@ -152,3 +164,21 @@ RegisterNetEvent('qbx_core:client:playerLoggedOut', function()
 end)
 
 CreateThread(chooseCharacter)
+
+-- Without a character a player can do nothing, so the menu comes back if it is
+-- gone: after an error, or when the player held Esc, which closes any page.
+CreateThread(function()
+    local gone = 0
+    while true do
+        Wait(1000)
+        gone = (QBX.IsLoggedIn or asking > 0 or IsNuiFocused()) and 0 or gone + 1
+        if gone >= 5 then
+            gone = 0
+            -- What was open closes, and leads back to the menu by itself.
+            lib.closeInputDialog()
+            lib.closeAlertDialog()
+            Wait(500)
+            if not QBX.IsLoggedIn and asking == 0 and not IsNuiFocused() then CreateThread(chooseCharacter) end
+        end
+    end
+end)
