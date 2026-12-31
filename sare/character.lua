@@ -54,7 +54,7 @@ local function askForRegistration()
                 options = { { value = locale('info.char_male') }, { value = locale('info.char_female') } },
             },
             {
-                type = 'date', required = true, label = locale('info.birth_date'), format = config.dateFormat,
+                type = 'date', required = true, label = locale('info.birth_date'), format = config.dateFormat, returnString = true,
                 default = values[5] or config.dateMax,
             },
         })
