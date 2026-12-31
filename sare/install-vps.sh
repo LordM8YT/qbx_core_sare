@@ -8,9 +8,10 @@
 #   sudo bash install-vps.sh --undo   back to the scripts from before
 #
 # With --auto (together with --clean or alone) the server also looks for a new
-# version of this repository's main branch every night, and changes to it when
-# nobody is playing. A version that does not start is taken out again.
-# --no-auto turns that off.
+# version of this repository's main branch every night, and changes to it while
+# it restarts at midnight. It also gets restarts at 00:00, 12:00 and 18:00, if it
+# has no times of its own. A version that does not start is taken out again.
+# --no-auto turns the updates off; the restarts are a setting in the admin panel.
 #
 # The admin panel, its accounts, in-game staff, bans, reports, the server's name
 # and its address stay as they are. Characters do not move over: Qbox has a
@@ -80,6 +81,10 @@ MAP_SUM=ce3fd4d19490491731da305fd7fb5a93ab89beba9b027d04f53eaa318719ed39
 die() { echo "ERROR: $*" >&2; exit 1; }
 step() { echo; echo "== $*"; }
 
+# With --auto, unless the server has these settings already (SARE newer than 0.99.0 reads them).
+RESTARTS="00:00 12:00 18:00"
+ZONE=Europe/Oslo   # of the restarts and of the nightly update
+
 AUTO=/usr/local/sbin/sare-qbox-update
 UNITS=/etc/systemd/system
 STATE=/var/lib/sare-qbox   # the commit that runs, and the last one tried
@@ -101,7 +106,8 @@ done
 [[ -n $undo || -x $ROOT/server/sa-server ]] || die "there is no SARE server program in $ROOT"
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+changing=   # set while what ran before is out of its place
+trap '[[ -z $changing ]] || back; rm -rf "$work"' EXIT
 
 # Writes server.cfg with Qbox on or off. Turning it off gives back exactly the
 # lines that were there, with changes made to other lines since then.
@@ -189,6 +195,25 @@ start() {
     return 1
 }
 
+# How many play now, from what the server has said.
+players() {
+    journalctl -u sare --since "-30 days" --no-pager -o cat | awk '
+        /^Server started/ { n = 0 }
+        /^Player .* \([0-9]+\) joined, / { n++ }
+        /^Player .* \([0-9]+\) left \(/ { if (n) n-- }
+        END { print n + 0 }'
+}
+
+# Waits until the server begins its restart at midnight. Fails if none comes.
+midnight() {
+    local now=$EPOCHSECONDS end
+    end=$(TZ=$ZONE date -d "tomorrow 00:05" +%s)
+    # Begun after midnight, or by hand in the daytime: do not wait a whole day.
+    (( end - now <= 3600 )) || return 1
+    grep -qm1 '^Stopping server: Scheduled restart' \
+        < <(timeout $(( end - now )) journalctl -u sare --since "@$now" --no-tail -f -o cat)
+}
+
 no_auto() {
     [[ ! -e $UNITS/sare-qbox-update.timer ]] || systemctl disable --now sare-qbox-update.timer
     rm -f "$UNITS/sare-qbox-update.timer" "$UNITS/sare-qbox-update.service" "$AUTO"
@@ -220,7 +245,7 @@ has=$(grep -aoE 'SARE-Server/[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/server/sa-server" | 
 step "Packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -yq git curl unzip python3 iproute2
+apt-get install -yq git curl unzip python3 iproute2 tzdata
 
 # get <repository> <commit or branch> <folder>
 get() {
@@ -358,14 +383,47 @@ if [[ -f /usr/local/sbin/sare-backup ]] && ! grep -q qbox.db /usr/local/sbin/sar
 fi
 [[ ! -x /usr/local/sbin/sare-backup ]] || /usr/local/sbin/sare-backup
 
+if [[ -n ${QBX_AT_MIDNIGHT:-} ]]; then
+    step "Waiting for the restart at midnight"
+    if ! midnight && [[ $(players) != 0 ]]; then
+        echo "There was no restart and somebody is playing. Next night."
+        exit 0
+    fi
+fi
+
+# Puts back what ran before, however far the change came, and starts it.
+back() {
+    set +e
+    changing=
+    systemctl stop sare
+    if [[ -n $map_moved ]]; then
+        rm -rf "$WORLD"
+        mv "$OLD_MAP" "$WORLD"
+    else
+        rm -rf "$WORLD/misprint"
+        cp -a "$work/map/." "$WORLD/"
+    fi
+    if [[ -n $qbx_moved ]]; then
+        rm -rf "$QBX"
+        [[ ! -d $before ]] || mv "$before" "$QBX"
+    fi
+    cat "$work/before.cfg" > "$CFG"
+    systemctl start sare
+    echo "ERROR: This Qbox did not start. What ran before is running again; the log is above" >&2
+}
+
 step "Change over"
+cp -p "$CFG" "$work/before.cfg"
+map_moved=
+qbx_moved=
+before=$work/before
+changing=1
 systemctl stop sare
 mkdir -p "$(dirname "$QBX")" "$STATE"
 echo "$version" > "$STATE/tried"
 # The Qbox from before, for when the new one does not start.
-before=$work/before
-cp -p "$CFG" "$work/before.cfg"
 [[ ! -d $QBX ]] || mv "$QBX" "$before"
+qbx_moved=1
 mv "$new" "$QBX"
 chown -R --reference="$DATA/resources" "$DATA/resources/[local]"
 # ox_inventory asks for a version of the original oxmysql. SARE's own says which
@@ -376,27 +434,25 @@ if [[ -n $new_map ]]; then
     mkdir -p "$(dirname "$OLD_MAP")"
     rm -rf "$OLD_MAP"
     mv "$WORLD" "$OLD_MAP"
+    map_moved=1
     mv "$new_map" "$WORLD"
 fi
 rm -rf "$WORLD/misprint"
 cp -a "$work/placed/." "$WORLD/"
 write_cfg on
+if [[ $auto == on ]]; then
+    # public.cfg runs last, and is where the admin panel then changes them.
+    own=$DATA/public.cfg
+    [[ -f $own ]] || own=$CFG
+    for setting in "sv_restartTimes \"$RESTARTS\"" "sv_timeZone \"$ZONE\""; do
+        grep -qsE "^[^#]*\b${setting%% *}\b" "$DATA"/*.cfg || printf '\nset %s\n' "$setting" >> "$own"
+    done
+fi
 if ! start on; then
     cat "$work/log" >&2 || true   # there is none if it did not even begin
-    systemctl stop sare || true
-    if [[ -n $new_map ]]; then
-        rm -rf "$WORLD"
-        mv "$OLD_MAP" "$WORLD"
-    else
-        rm -rf "$WORLD/misprint"
-        cp -a "$work/map/." "$WORLD/"
-    fi
-    rm -rf "$QBX"
-    [[ ! -d $before ]] || mv "$before" "$QBX"
-    cat "$work/before.cfg" > "$CFG"
-    systemctl start sare
-    die "This Qbox did not start. What ran before is running again; the log is above"
+    exit 1   # and back()
 fi
+changing=
 echo "$version" > "$STATE/installed"
 
 if [[ -n $clean ]]; then
@@ -427,7 +483,7 @@ if [[ $auto == on ]]; then
     step "Automatic updates"
     cat > "$AUTO.new" <<UPDATE
 #!/usr/bin/env bash
-# Changes to the newest version of $FORK when nobody plays.
+# Changes to the newest version of $FORK during the restart at midnight.
 set -euo pipefail
 new=\$(git ls-remote $FORK refs/heads/main | cut -f1)
 [[ \$new =~ ^[0-9a-f]{40}\$ ]] || { echo "No answer from GitHub."; exit 1; }
@@ -437,17 +493,11 @@ if grep -qx "\$new" $STATE/installed; then
 elif grep -qx "\$new" $STATE/tried; then
     exit 0
 fi
-players=\$(journalctl -u sare --since "-30 days" --no-pager -o cat | awk '
-    /^Server started/ { n = 0 }
-    /^Player .* \([0-9]+\) joined, / { n++ }
-    /^Player .* \([0-9]+\) left \(/ { if (n) n-- }
-    END { print n + 0 }')
-[[ \$players == 0 ]] || { echo "\$players are playing. Later."; exit 0; }
 work=\$(mktemp -d); trap 'rm -rf "\$work"' EXIT
 git init -q "\$work"
 git -C "\$work" fetch -q --depth 1 $FORK "\$new"
 git -C "\$work" show FETCH_HEAD:sare/install-vps.sh > "\$work/install.sh"
-SARE_ROOT=$ROOT QBX_REF=\$new bash "\$work/install.sh" --auto
+SARE_ROOT=$ROOT QBX_REF=\$new QBX_AT_MIDNIGHT=1 bash "\$work/install.sh" --auto
 UPDATE
     chmod 755 "$AUTO.new"
     mv "$AUTO.new" "$AUTO"   # it may be what runs this
@@ -460,20 +510,22 @@ After=network-online.target
 Type=oneshot
 ExecStart=$AUTO
 UNIT
-    # After the nightly backup. The later times are for when somebody plays.
+    # Early enough to download everything before the restart at midnight.
     cat > "$UNITS/sare-qbox-update.timer" <<UNIT
 [Unit]
 Description=Nightly update of Qbox
 
 [Timer]
-OnCalendar=*-*-* 05,06,07:15
+OnCalendar=*-*-* 23:40 $ZONE
+AccuracySec=1s
 
 [Install]
 WantedBy=timers.target
 UNIT
     systemctl daemon-reload
-    systemctl enable --now sare-qbox-update.timer
-    echo "On, every night from 05:15. What it did: journalctl -u sare-qbox-update"
+    systemctl enable sare-qbox-update.timer
+    systemctl restart sare-qbox-update.timer   # it may run already, with other times
+    echo "On, every night in the restart at 00:00. What it did: journalctl -u sare-qbox-update"
 fi
 
 cat <<DONE
