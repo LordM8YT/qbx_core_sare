@@ -70,8 +70,11 @@ kept in `/var/backups/sare/port-meridian-<version>`.
 Characters do not move over, and the old ones are kept for `--undo`. Add `--clean`
 to also remove what Qbox does not use, with a copy in `/var/backups/sare`.
 
-With `--auto` the server updates Qbox by itself: every night from 05:15 it takes the
-newest version of this repository's `main` branch, if nobody is playing. If the new
+With `--auto` the server updates Qbox by itself: it downloads the newest version of this
+repository's `main` branch at 23:40 and changes to it in the restart at midnight, Norwegian
+time. If no restart comes (somebody cancelled it), it changes only if nobody is playing. It
+also gets restarts at 00:00, 12:00 and 18:00, unless `sv_restartTimes` is in one of its cfg
+files; change them under Settings in the admin panel (SARE newer than 0.99.0). If the new
 version does not start, the one from before runs on. Changes you make inside `[qbx]` are
 replaced at an update, so keep your own scripts next to it in `[local]`. `--no-auto`
 turns it off.
