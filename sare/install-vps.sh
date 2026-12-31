@@ -66,7 +66,7 @@ qbx_radialmenu  416778bda6745c86c4d365d10e69af6f80488897
 qbx_radio       adca92617a13b25ec5197ab94751b0f09c86de2a
 "
 # ox_inventory needs qbx_vehicles, the others need ox_inventory, and the radio pma-voice.
-NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory"; print "pma-voice" } END { print "sky_phone"; print "misprint" }' <<< "$RESOURCES")
+NAMES=$(awk 'NF { print $1 } $1 == "qbx_vehicles" { print "ox_inventory"; print "pma-voice" } END { print "sky_phone"; print "misprint"; print "fishing" }' <<< "$RESOURCES")
 SARE=0.99.0   # the oldest SARE that runs all this
 OX_LIB=https://github.com/communityox/ox_lib/releases/download/v3.32.3/ox_lib.zip
 OX_LIB_SUM=10a328352906073f18646e5ba148545fb6cfd986c298dc93e99023d80c6505e2
@@ -288,7 +288,7 @@ sed -i "\\|server/\*\*/\*.js|d" "$new/pma-voice/fxmanifest.lua"
 ! grep -q '\.js.$' "$new/pma-voice/fxmanifest.lua" || die "pma-voice has changed"
 sed -i "s/'mm_radio:client:use'/'qbx_radio:client:use'/" "$new/ox_inventory/data/items.lua"
 grep -q "'qbx_radio:client:use'" "$new/ox_inventory/data/items.lua" || die "the radio in Qbox's items has changed"
-# The print shop's items, before the last line of the list, and their pictures.
+# The items of the print shop and of fishing, before the last line of the list, and their pictures.
 sed -i '$ { /^}/d }' "$new/ox_inventory/data/items.lua"
 cat "$new/qbx_core/sare/world/items.lua" >> "$new/ox_inventory/data/items.lua"
 cp -a "$new/qbx_core/sare/world/images/." "$new/ox_inventory/web/images/"

@@ -80,4 +80,17 @@ return {
             vec3(2642.00, -1410.60, 12.91), -- the hospital's staff room
         },
     },
+
+    Bait = {
+        name = 'Bait & Ice',
+        inventory = {
+            { name = 'fishing_rod', price = 120 },
+            { name = 'fishing_rod_pro', price = 1500 },
+            { name = 'bait_worm', price = 2 },
+            { name = 'bait_shrimp', price = 4 },
+        },
+        locations = {
+            vec3(1478.90, -1723.40, 6.50), -- the fishing house at the end of the pier
+        },
+    },
 }

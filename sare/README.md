@@ -63,7 +63,7 @@ You need SARE 0.99.0 or newer, both the server and the game.
 `sudo bash sare/install-vps.sh` does all of this on a server that runs SARE RP
 Port Meridian, with `ox_inventory`, `qbx_cityhall`, `qbx_vehicles`, `qbx_garages`, `qbx_vehiclekeys`,
 `qbx_vehicleshop`, `qbx_management`, `qbx_garbagejob`, `qbx_truckerjob`,
-`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_houserobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_smallresources`, `qbx_diving`, `qbx_hud`, `qbx_radialmenu`, and the print shop `misprint` with its building in the map too. It keeps the admin panel, its accounts,
+`qbx_taxijob`, `qbx_busjob`, `qbx_towjob`, `qbx_mechanicjob`, `qbx_medical`, `qbx_ambulancejob`, `qbx_police`, `qbx_seatbelt`, `qbx_adminmenu`, `qbx_scoreboard`, `qbx_scrapyard`, `qbx_pawnshop`, `qbx_recyclejob`, `ox_target`, `ox_fuel`, `qbx_carwash`, `qbx_storerobbery`, `qbx_houserobbery`, `qbx_vehiclesales`, `qbx_streetraces`, `qbx_customs`, `qbx_smallresources`, `qbx_diving`, `qbx_hud`, `qbx_radialmenu`, `fishing`, and the print shop `misprint` with its building in the map too. It keeps the admin panel, its accounts,
 staff, bans and the server's name, and `--undo` brings the old scripts back.
 A server on Port Meridian 0.1.0 or 0.2.0 gets 0.3.0, unless somebody has built on it. The old map is
 kept in `/var/backups/sare/port-meridian-<version>`.
@@ -131,6 +131,10 @@ the originals.
 | The used car lot at Hollow Creek Airfield | Drive your own car to the marker and press E to put it up for sale, or sell it to the lot at once. Other players see it standing there: walk up to it and press E to buy it. The seller gets the money less a fee, also when offline |
 | Anywhere, in a car | Street races: put a mark on the map (M, right click) more than 500 m away, then `/createrace 50`. Others drive up and press H to join for the same stake, and `/startrace` counts down. The first at the mark takes the pot. `/stoprace` calls it off, `/quitrace` leaves it |
 | Pawn & Loan on Harbor Avenue, the yellow shop | Sell jewellery and electronics, or have it melted to gold bars |
+| Bait & Ice, the round house at the end of Halcyon Pier | A fishing rod for $120, a deep sea rod for $1500, worms and shrimp |
+| Halcyon Pier, the marina, the harbour and the beach | Fishing: use the rod by the water. Hold E to cast and let go at the top, G for other bait. Press E when it bites, hold E to reel in and let go when the fish runs, or the line snaps. 15 kinds, each with its own places. Some come only at night, and the biggest need the deep sea rod. A sardine is bait too. The board at the end of the pier, or `/fishlog`, shows what you have caught and the records of the town |
+| The Gilded Gull, the door toward the sea | Sells your fish for cash. One kind pays double each day |
+| A message in a bottle, now and then on the hook | Use it for a cross on the map, and dig there. Pawn & Loan buys what you find |
 | Misprint, the print shop at Harbor Avenue and Commerce Avenue | Print shop job, open to everyone: E behind the counter shows the orders, and the yellow arrow shows the next machine. Each step is work on the screen: find the paper, set the copier, line up the colours, cut along the line, tie the parcel. Some customers want a poster drawn too. $75 to $250 in cash, a tip for work without mistakes, and more pay after 10 and 40 orders. Under Your posters at the counter you draw your own, print copies for $12 each, and hang them on any wall (use the item) or show them to people |
 | Behind the bookshelf in Misprint | Money printing. The shelf opens for those who have finished ten orders, and for police on duty. Order paper and ink on Dave's computer and break the crate open quietly. At the press: mix the green, line up the plates, and keep the machine running. Then wash the sheets, hang them on the line for 45 seconds, cut them, and sort out the bad notes under the lamp. Better work gives better notes: they pay more, and the police hear of them less often. Bargain with the buyer. Prices, chances and the number of police that must be on duty are in `sare/resources/misprint/config/shared.lua` |
 
@@ -206,6 +210,7 @@ Also different:
 | `sare/resources/sky_phone/source/server/sare.lua` | `/bill`, and the jobs' mails as messages |
 | `sare/resources/misprint/` | The print shop job, players' posters and the money printing, with its own web page |
 | `sare/resources/qbx_houserobbery/` | Burglary: which doors lead to which home, what lies where, and the things one can carry out as props |
+| `sare/resources/fishing/` | Fishing, the fish buyer and the treasure, with its own web page. Prices, fish and places are in `config/shared.lua` |
 | `sare/world/` | The print shop's building, `place.py` that puts it in Port Meridian or takes it out, and its items |
 | `sare/jail.lua` | The jail behind `exports.qbx_prison` |
 | `sare/weather.lua` | The weather and the clock, for admins |
