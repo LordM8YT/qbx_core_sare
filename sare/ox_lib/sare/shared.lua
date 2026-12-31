@@ -9,6 +9,9 @@ if not IsDuplicityVersion() and not GetResourceKvpString('notification_position'
     SetResourceKvp('notification_position', 'center-right')
 end
 
+-- Cancel in a dialog sends nothing. SARE up to 0.99.1 makes that an empty table,
+-- where scripts look for nil, as in FiveM. An empty form counts as cancelled too.
+--
 -- Without the browser for web pages nobody can make a character here, and
 -- SARE asks about it only once each time a player joins. ox_lib's page says
 -- 'init' when it has opened.
@@ -16,6 +19,11 @@ if not IsDuplicityVersion() then
     local opened = false
     local register = RegisterNUICallback
     function RegisterNUICallback(name, fn)
+        if name == 'inputData' then
+            return register(name, function(data, cb)
+                fn(type(data) == 'table' and next(data) ~= nil and data or nil, cb)
+            end)
+        end
         if name ~= 'init' then return register(name, fn) end
         register(name, function(...)
             if not opened then UI.hideTextUI() end
