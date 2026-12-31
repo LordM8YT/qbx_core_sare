@@ -106,7 +106,8 @@ done
 [[ -n $undo || -x $ROOT/server/sa-server ]] || die "there is no SARE server program in $ROOT"
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+changing=   # set while what ran before is out of its place
+trap '[[ -z $changing ]] || back; rm -rf "$work"' EXIT
 
 # Writes server.cfg with Qbox on or off. Turning it off gives back exactly the
 # lines that were there, with changes made to other lines since then.
@@ -390,14 +391,39 @@ if [[ -n ${QBX_AT_MIDNIGHT:-} ]]; then
     fi
 fi
 
+# Puts back what ran before, however far the change came, and starts it.
+back() {
+    set +e
+    changing=
+    systemctl stop sare
+    if [[ -n $map_moved ]]; then
+        rm -rf "$WORLD"
+        mv "$OLD_MAP" "$WORLD"
+    else
+        rm -rf "$WORLD/misprint"
+        cp -a "$work/map/." "$WORLD/"
+    fi
+    if [[ -n $qbx_moved ]]; then
+        rm -rf "$QBX"
+        [[ ! -d $before ]] || mv "$before" "$QBX"
+    fi
+    cat "$work/before.cfg" > "$CFG"
+    systemctl start sare
+    echo "ERROR: This Qbox did not start. What ran before is running again; the log is above" >&2
+}
+
 step "Change over"
+cp -p "$CFG" "$work/before.cfg"
+map_moved=
+qbx_moved=
+before=$work/before
+changing=1
 systemctl stop sare
 mkdir -p "$(dirname "$QBX")" "$STATE"
 echo "$version" > "$STATE/tried"
 # The Qbox from before, for when the new one does not start.
-before=$work/before
-cp -p "$CFG" "$work/before.cfg"
 [[ ! -d $QBX ]] || mv "$QBX" "$before"
+qbx_moved=1
 mv "$new" "$QBX"
 chown -R --reference="$DATA/resources" "$DATA/resources/[local]"
 # ox_inventory asks for a version of the original oxmysql. SARE's own says which
@@ -408,6 +434,7 @@ if [[ -n $new_map ]]; then
     mkdir -p "$(dirname "$OLD_MAP")"
     rm -rf "$OLD_MAP"
     mv "$WORLD" "$OLD_MAP"
+    map_moved=1
     mv "$new_map" "$WORLD"
 fi
 rm -rf "$WORLD/misprint"
@@ -423,20 +450,9 @@ if [[ $auto == on ]]; then
 fi
 if ! start on; then
     cat "$work/log" >&2 || true   # there is none if it did not even begin
-    systemctl stop sare || true
-    if [[ -n $new_map ]]; then
-        rm -rf "$WORLD"
-        mv "$OLD_MAP" "$WORLD"
-    else
-        rm -rf "$WORLD/misprint"
-        cp -a "$work/map/." "$WORLD/"
-    fi
-    rm -rf "$QBX"
-    [[ ! -d $before ]] || mv "$before" "$QBX"
-    cat "$work/before.cfg" > "$CFG"
-    systemctl start sare
-    die "This Qbox did not start. What ran before is running again; the log is above"
+    exit 1   # and back()
 fi
+changing=
 echo "$version" > "$STATE/installed"
 
 if [[ -n $clean ]]; then
