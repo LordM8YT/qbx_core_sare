@@ -25,6 +25,7 @@ return {
         blip = { id = 402, colour = 69, scale = 0.8 },
         inventory = {
             { name = 'lockpick', price = 10 },
+            { name = 'screwdriverset', price = 150 },
             { name = 'repairkit', price = 250 },
             { name = 'cleaningkit', price = 50 },
         },

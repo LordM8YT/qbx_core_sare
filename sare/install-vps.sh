@@ -55,6 +55,7 @@ qbx_pawnshop    7fcc2ac0e80d465eb35fe9d1277731951d5b168e
 qbx_recyclejob  f41398fade063da04f379002c5e3544d50a8faf6
 qbx_carwash     02a49af8604546bd80248a14569a4a6edb43f792
 qbx_storerobbery fe573f21011f8a74fbf84507a113fe8f01e03c78
+qbx_houserobbery 9533c8db9257507295fae57b54a3ff50bb62bfcd
 qbx_vehiclesales 13b99587a6fd34eaa8c5c72681556d6410aff1e8
 qbx_streetraces 90a80d1011f7e7cb03881af08282d0758fe4230e
 qbx_smallresources 1d3072204b1b1e0b304fc72f4fa87da15ff59523
@@ -348,6 +349,15 @@ sed -i -E '/^        \{\r?$/{N;/menus.main.parts/{N;N;N;N;N;d}}' "$customs"
 cam=$new/qbx_customs/client/dragcam.lua
 sed -i 's/^local angleY = 0.0/local angleY = 15.0/; s/initial or 5.0/initial or 7.0/' "$cam"
 grep -q 'angleY = 15.0' "$cam" && grep -q 'or 7.0' "$cam" && ! grep -q 'menus.parts' "$customs" && grep -q 'menus.colors' "$customs" || die "qbx_customs has changed"
+
+# What burglars can carry out stands in the rooms as props. A map without the rooms has no doors to them.
+burglary=$new/qbx_houserobbery
+sed -i "s|^    'client/main.lua'|&,\n    'client/props.lua',|" "$burglary/fxmanifest.lua"
+grep -q "'client/props.lua'" "$burglary/fxmanifest.lua" || die "qbx_houserobbery has changed"
+if ! grep -q '"home_tv"' "$work/placed/props.json"; then
+    sed -i 's/^    houses = houses,/    houses = {}, -- this Port Meridian is older than its homes/' "$burglary/config/shared.lua"
+    grep -q 'houses = {}, --' "$burglary/config/shared.lua" || die "qbx_houserobbery's config has changed"
+fi
 
 cat "$new/qbx_core/sare/lockpick.css" >> "$new/qbx_storerobbery/html/style.css"
 

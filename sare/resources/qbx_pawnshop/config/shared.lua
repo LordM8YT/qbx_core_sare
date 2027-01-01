@@ -28,6 +28,30 @@ return {
             price = math.random(50, 100)
         },
         {
+            item = 'small_tv',
+            price = math.random(150, 250)
+        },
+        {
+            item = 'microwave',
+            price = math.random(60, 120)
+        },
+        {
+            item = 'toaster',
+            price = math.random(20, 50)
+        },
+        {
+            item = 'electronickit',
+            price = math.random(50, 100)
+        },
+        {
+            item = 'radio',
+            price = math.random(50, 100)
+        },
+        {
+            item = 'cryptostick',
+            price = math.random(50, 100)
+        },
+        {
             item = 'tablet',
             price = math.random(50, 100)
         },
