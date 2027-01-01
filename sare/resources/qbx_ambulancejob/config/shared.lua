@@ -1,4 +1,4 @@
--- qbx_ambulancejob's config/shared.lua with places at Meridian General in Port
+-- qbx_ambulancejob's config/shared.lua with places at Meridian General Hospital in Port
 -- Meridian (sare-rp-meridian). Copied over the original by sare/install-vps.sh.
 return {
     checkInCost = 2000, -- Price for using the hospital check-in system
@@ -75,7 +75,7 @@ return {
         },
 
         stations = {
-            {label = 'Meridian General', coords = vec4(2659.0, -1379.0, 12.7, 0.0)},
+            {label = 'Meridian General Hospital', coords = vec4(2659.0, -1379.0, 12.7, 0.0)},
         }
     },
 }

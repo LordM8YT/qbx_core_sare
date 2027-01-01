@@ -1,4 +1,4 @@
--- qbx_ambulancejob's config/client.lua with places at Meridian General in Port
+-- qbx_ambulancejob's config/client.lua with places at Meridian General Hospital in Port
 -- Meridian (sare-rp-meridian). Copied over the original by sare/install-vps.sh.
 return {
     useTarget = false,

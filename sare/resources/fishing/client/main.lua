@@ -330,9 +330,21 @@ local function openBuyer()
     local data = call('offer')
     if not data then return end
     if web then return window('buyer', data) end
-    local options = { { title = ('Sell everything for $%d'):format(data.total), disabled = data.total == 0, onSelect = function() call('sell') end } }
+    local options = { {
+        title = ('Sell everything for $%d'):format(data.total),
+        disabled = data.total == 0,
+        onSelect = function()
+            if call('sell') then openBuyer() end
+        end,
+    } }
     for _, kind in ipairs(data.kinds) do
-        options[#options + 1] = { title = ('%d x %s'):format(kind.count, kind.label), description = ('$%d'):format(kind.pay), onSelect = function() call('sell', kind.item) end }
+        options[#options + 1] = {
+            title = ('%d x %s'):format(kind.count, kind.label),
+            description = ('$%d'):format(kind.pay),
+            onSelect = function()
+                if call('sell', kind.item) then openBuyer() end
+            end,
+        }
     end
     lib.registerContext({ id = 'fishing_buyer', title = 'The Gilded Gull', options = options })
     lib.showContext('fishing_buyer')
